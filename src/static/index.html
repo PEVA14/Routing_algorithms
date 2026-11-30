@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rutas GDL</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-polylineoffset@1.1.1/leaflet.polylineoffset.js"></script>
+<style>
+  :root { --azul:#1f4fd1; --rojo:#d62728; --verde:#1a9850; --gris:#5f6368; --borde:#e3e3e3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color:#202124; display:flex; height:100vh; }
+  #panel { width: 440px; flex-shrink:0; padding: 18px; overflow-y:auto; border-right:1px solid var(--borde); background:#fafafa; }
+  #zonaMapa { flex:1; position:relative; height:100vh; }
+  #mapa { position:absolute; inset:0; }
+  #cuadricula { position:absolute; inset:0; z-index:1000; background:#eef1f6; padding:10px;
+                display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(2, 1fr); gap:10px; }
+  #cuadricula.oculto { display:none; }
+  .tarjeta { background:#fff; border-radius:10px; overflow:hidden; display:flex; flex-direction:column;
+             box-shadow:0 1px 4px #0002; min-height:0; }
+  .tarjeta .cabeza { padding:7px 10px; font-size:12px; display:flex; flex-direction:column; gap:1px; color:var(--gris); }
+  .tarjeta .cabeza b { font-size:15px; color:#202124; }
+  .tarjeta .minimapa { flex:1; min-height:0; }
+  .tarjeta.info { padding:14px; font-size:13px; color:var(--gris); justify-content:center; }
+  .tarjeta.info b { font-size:16px; color:#202124; }
+  .linea-muestra { display:inline-block; width:18px; height:5px; border-radius:3px; margin-right:6px; vertical-align:middle; }
+  .optima { color:#00a650; font-weight:700; }
+  td input { width:auto; margin:0; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--gris); font-size:13px; margin-bottom:14px; }
+  .tabs { display:flex; gap:6px; margin-bottom:14px; }
+  .tab { flex:1; padding:9px; border:1px solid var(--borde); background:#fff; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px; }
+  .tab.activo { background:var(--azul); color:#fff; border-color:var(--azul); }
+  .tab.activo.emerg { background:var(--rojo); border-color:var(--rojo); }
+  .caja { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:12px; margin-bottom:12px; font-size:14px; }
+  .caja h3 { margin:0 0 8px; font-size:14px; }
+  label { font-size:13px; color:var(--gris); display:block; margin:8px 0 4px; }
+  select, button { font-size:14px; padding:8px; border-radius:8px; border:1px solid #ccc; width:100%; }
+  button.primario { background:var(--azul); color:#fff; border:none; cursor:pointer; font-weight:600; margin-top:8px; }
+  button.secundario { background:#fff; cursor:pointer; margin-top:6px; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .fila { display:flex; justify-content:space-between; padding:3px 0; }
+  .fila b { font-variant-numeric: tabular-nums; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { white-space:nowrap; padding:4px 3px; text-align:right; border-bottom:1px solid #eee; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align:left; }
+  tr.click { cursor:pointer; } tr.click:hover { background:#f0f4ff; }
+  tr.sel { background:#e3ebff; }
+  .ayuda { font-size:13px; color:var(--gris); line-height:1.4; }
+  .punto { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+  .chk { display:flex; align-items:center; gap:6px; font-size:13px; margin-top:8px; }
+  .chk input { width:auto; }
+  .oculto { display:none; }
+  .leaflet-interactive:focus { outline:none; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>Rutas Guadalajara / Zapopan</h1>
+  <div class="sub">Mapa de OpenStreetMap alrededor del Tec Campus GDL</div>
+
+  <div class="tabs">
+    <button class="tab activo" id="tabRutas">Planeador de rutas</button>
+    <button class="tab emerg" id="tabEmerg">Emergencias</button>
+  </div>
+
+  <!-- ===================== PLANEADOR ===================== -->
+  <div id="modoRutas">
+    <div class="caja ayuda">
+      <span class="punto" style="background:var(--verde)"></span>1er clic: <b>origen</b><br>
+      <span class="punto" style="background:var(--rojo)"></span>2º clic: <b>destino</b><br>
+      Puedes arrastrar los marcadores o elegir un lugar de la lista.
+    </div>
+    <div class="caja">
+      <label>Origen</label>
+      <select id="selOrigen"><option value="">— clic en el mapa o elige —</option></select>
+      <label>Destino</label>
+      <select id="selDestino"><option value="">— clic en el mapa o elige —</option></select>
+      <label>Algoritmo de búsqueda</label>
+      <select id="selAlg"></select>
+      <button class="primario" id="btnRuta">Calcular ruta</button>
+      <button class="secundario" id="btnComparar">Comparar los 7 algoritmos</button>
+      <button class="secundario" id="btnLimpiar">Limpiar</button>
+    </div>
+    <div class="caja oculto" id="resRuta"></div>
+  </div>
+
+  <!-- ===================== EMERGENCIAS ===================== -->
+  <div id="modoEmerg" class="oculto">
+    <div class="caja ayuda">
+      Haz clic en cualquier punto del mapa (la ubicación de la emergencia). Se identifica su
+      <b>región de Voronoi</b> y se traza la ruta (A*) al hospital que le corresponde.
+    </div>
+    <div class="caja oculto" id="resEmerg"></div>
+  </div>
+
+  <div class="caja">
+    <div class="chk"><input type="checkbox" id="chkVoronoi"><label for="chkVoronoi" style="margin:0">Mostrar regiones de Voronoi</label></div>
+    <div class="chk"><input type="checkbox" id="chkHosp" checked><label for="chkHosp" style="margin:0">Mostrar hospitales</label></div>
+  </div>
+  <div class="ayuda" id="estado"></div>
+</div>
+<div id="zonaMapa"><div id="mapa"></div><div id="cuadricula" class="oculto"></div></div>
+
+<script>
+const mapa = L.map('mapa').setView([20.7337, -103.454], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap'
+}).addTo(mapa);
+
+// Si cambia el tamaño de la ventana/panel, Leaflet necesita recalcular el tamaño del mapa
+new ResizeObserver(() => mapa.invalidateSize()).observe(document.getElementById('mapa'));
+const COLORES = ['#e41a1c','#377eb8','#4daf4a','#984ea3','#ff7f00','#a65628','#f781bf','#17becf','#bcbd22','#666666'];
+// Colores de las rutas (BFS, DFS, UCS, IDDFS, Bidireccional, Primero el mejor, A*)
+const COLORES_ALG = ['#e8112d','#8c8c8c','#00a650','#9b30ff','#ff8c00','#8b5a2b','#0b5cff'];
+const COLOR_RUTA = '#0b5cff';   // azul fuerte, se ve bien sobre el mapa
+const colorAlg = {};
+let modo = 'rutas', origen = null, destino = null, capaRutas = L.layerGroup().addTo(mapa);
+let capaVoronoi = null, capaHosp = L.layerGroup().addTo(mapa), capaEmerg = L.layerGroup().addTo(mapa);
+let lugares = [];
+
+const icono = c => L.divIcon({className:'', iconSize:[18,18], iconAnchor:[9,9],
+  html:`<div style="width:18px;height:18px;border-radius:50%;background:${c};border:3px solid #fff;box-shadow:0 0 4px #0006"></div>`});
+const iconoHosp = L.divIcon({className:'', iconSize:[18,18], iconAnchor:[9,9],
+  html:'<div style="width:18px;height:18px;border-radius:4px;background:#d62728;color:#fff;font:bold 15px/18px sans-serif;text-align:center;border:1px solid #fff">+</div>'});
+
+const fmtDist = m => m >= 1000 ? (m/1000).toFixed(2) + ' km' : Math.round(m) + ' m';
+const fmtMin = s => (s/60).toFixed(1) + ' min';
+const fmtMs = ms => ms < 1 ? ms.toFixed(3) + ' ms' : ms < 100 ? ms.toFixed(2) + ' ms' : Math.round(ms) + ' ms';
+const estado = t => document.getElementById('estado').textContent = t;
+
+async function api(url, body) {
+  const r = await fetch(url, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+  return r.json();
+}
+
+async function iniciar() {
+  const info = await api('/api/info');
+  mapa.invalidateSize(); mapa.fitBounds(info.limites);
+  const sel = document.getElementById('selAlg');
+  info.algoritmos.forEach((a, i) => {
+    colorAlg[a] = COLORES_ALG[i % COLORES_ALG.length];
+    sel.add(new Option(a + (a === info.por_defecto ? '  (recomendado)' : ''), a));
+  });
+  sel.value = info.por_defecto;
+  lugares = info.lugares;
+  for (const id of ['selOrigen', 'selDestino'])
+    lugares.forEach((l, i) => document.getElementById(id).add(new Option(l.nombre, i)));
+
+  const hosp = await api('/api/hospitales');
+  hosp.forEach(h => L.marker([h.lat, h.lon], {icon: iconoHosp}).bindTooltip(h.nombre).addTo(capaHosp));
+
+  const vor = await api('/api/voronoi');
+  capaVoronoi = L.geoJSON(vor, {
+    style: f => ({color:'#333', weight:1.2, fillColor: COLORES[f.properties.id % COLORES.length], fillOpacity:0.12}),
+    onEachFeature: (f, l) => l.bindTooltip('Región: ' + f.properties.nombre, {sticky:true})
+  });
+  capaVoronoi.eachLayer(l => l.on('click', e => mapa.fire('click', e)));
+  estado(`${info.vertices.toLocaleString()} vértices cargados. ${hosp.length} hospitales.`);
+}
+
+// ------------------------------------------------------------- modo
+function cambiarModo(m) {
+  modo = m;
+  document.getElementById('tabRutas').classList.toggle('activo', m === 'rutas');
+  document.getElementById('tabEmerg').classList.toggle('activo', m === 'emerg');
+  document.getElementById('modoRutas').classList.toggle('oculto', m !== 'rutas');
+  document.getElementById('modoEmerg').classList.toggle('oculto', m !== 'emerg');
+  const chk = document.getElementById('chkVoronoi');
+  chk.checked = (m === 'emerg'); toggleVoronoi();
+  cerrarCuadricula();
+  if (m === 'emerg') { capaRutas.clearLayers(); quitarMarcadores(); comp = null; document.getElementById('resRuta').classList.add('oculto'); }
+  else capaEmerg.clearLayers();
+}
+document.getElementById('tabRutas').onclick = () => cambiarModo('rutas');
+document.getElementById('tabEmerg').onclick = () => cambiarModo('emerg');
+
+function toggleVoronoi() {
+  if (!capaVoronoi) return;
+  if (document.getElementById('chkVoronoi').checked) { capaVoronoi.addTo(mapa); capaVoronoi.bringToBack(); }
+  else mapa.removeLayer(capaVoronoi);
+}
+document.getElementById('chkVoronoi').onchange = toggleVoronoi;
+document.getElementById('chkHosp').onchange = e => e.target.checked ? capaHosp.addTo(mapa) : mapa.removeLayer(capaHosp);
+
+// --------------------------------------------------------- planeador
+function quitarMarcadores() {
+  if (origen) mapa.removeLayer(origen); if (destino) mapa.removeLayer(destino);
+  origen = destino = null;
+}
+function ponerOrigen(latlng) {
+  if (origen) origen.setLatLng(latlng);
+  else origen = L.marker(latlng, {icon: icono('#1a9850'), draggable: true}).addTo(mapa)
+    .on('dragend', () => { selO.value = ''; destino && calcular(); });
+}
+function ponerDestino(latlng) {
+  if (destino) destino.setLatLng(latlng);
+  else destino = L.marker(latlng, {icon: icono('#d62728'), draggable: true}).addTo(mapa)
+    .on('dragend', () => { selD.value = ''; origen && calcular(); });
+}
+
+const selO = document.getElementById('selOrigen'), selD = document.getElementById('selDestino');
+
+mapa.on('click', e => {
+  if (modo === 'emerg') return emergencia(e.latlng);
+  if (origen && destino) {                 // ya había ruta: empezar una nueva
+    capaRutas.clearLayers(); quitarMarcadores(); selO.value = ''; selD.value = ''; comp = null;
+  }
+  if (!origen) { ponerOrigen(e.latlng); selO.value = ''; }
+  else { ponerDestino(e.latlng); selD.value = ''; }
+  if (origen && destino) calcular();
+});
+
+// Elegir un lugar de la lista: coloca el marcador y, si ya están los dos, calcula la ruta
+function elegirLugar(sel, poner) {
+  const l = lugares[sel.value];
+  if (!l) return;
+  poner([l.lat, l.lon]);
+  if (origen && destino) calcular();
+  else mapa.panTo([l.lat, l.lon]);
+}
+selO.onchange = () => elegirLugar(selO, ponerOrigen);
+selD.onchange = () => elegirLugar(selD, ponerDestino);
+document.getElementById('btnRuta').onclick = () => calcular(false);
+document.getElementById('btnComparar').onclick = () => calcular(true);
+document.getElementById('btnLimpiar').onclick = () => {
+  capaRutas.clearLayers(); quitarMarcadores(); selO.value = ''; selD.value = ''; comp = null; cerrarCuadricula();
+  document.getElementById('resRuta').classList.add('oculto');
+};
+
+async function calcular(comparar = false) {
+  if (!origen || !destino) { estado('Primero elige un origen y un destino.'); return; }
+  const botones = document.querySelectorAll('#modoRutas button');
+  botones.forEach(b => b.disabled = true);
+  estado(comparar ? 'Ejecutando los 7 algoritmos (IDDFS puede tardar unos segundos)…' : 'Calculando…');
+  const o = origen.getLatLng(), d = destino.getLatLng();
+  const r = await api('/api/ruta', {origen:[o.lat, o.lng], destino:[d.lat, d.lng],
+                                    algoritmo: document.getElementById('selAlg').value, comparar});
+  botones.forEach(b => b.disabled = false);
+  cerrarCuadricula();
+  capaRutas.clearLayers();
+  comp = null;
+  L.polyline([[o.lat, o.lng], r.origen.latlon], {color:'#1a9850', dashArray:'4 6', weight:2}).addTo(capaRutas);
+  L.polyline([[d.lat, d.lng], r.destino.latlon], {color:'#d62728', dashArray:'4 6', weight:2}).addTo(capaRutas);
+  const caja = document.getElementById('resRuta');
+  caja.classList.remove('oculto');
+  if (!comparar) {
+    const x = r.resultados[0];
+    if (x.ruta) {
+      const linea = lineaResaltada(x.ruta, COLOR_RUTA, capaRutas);
+      linea.bindTooltip(`${x.algoritmo}: ${fmtDist(x.distancia_m)}`, {sticky: true});
+      mapa.invalidateSize(); mapa.fitBounds(linea.getBounds(), {padding:[40, 40]});
+    }
+    caja.innerHTML = `<h3>Resultado · ${x.algoritmo}</h3>` + (x.ruta ? `
+      <div class="fila"><span>Distancia de la ruta</span><b>${fmtDist(x.distancia_m)}</b></div>
+      <div class="fila"><span>Tiempo estimado de viaje</span><b>${fmtMin(x.tiempo_viaje_s)}</b></div>
+      <div class="fila"><span>Calles (aristas) recorridas</span><b>${x.aristas}</b></div>
+      <div class="fila"><span>Vértices expandidos</span><b>${x.expandidos.toLocaleString()}</b></div>
+      <div class="fila"><span>Tiempo del algoritmo</span><b>${fmtMs(x.tiempo_ms)}</b></div>` : `<b>${x.estado}</b>`) + `
+      <div class="fila"><span>Búsqueda árbol KD (2 puntos)</span><b>${fmtMs(r.t_kd_ms)}</b></div>`;
+  } else {
+    mostrarComparacion(r, [o.lat, o.lng], [d.lat, d.lng]);
+  }
+  estado('Listo.');
+}
+
+// Línea con borde blanco debajo para que resalte sobre cualquier fondo
+function lineaResaltada(puntos, color, capa, grosor = 6) {
+  L.polyline(puntos, {color: '#ffffff', weight: grosor + 5, opacity: 0.95}).addTo(capa);
+  return L.polyline(puntos, {color, weight: grosor, opacity: 1}).addTo(capa);
+}
+
+// ===================================================== comparación de algoritmos
+// Cada algoritmo se dibuja como una línea PARALELA (desplazada unos píxeles),
+// así, aunque dos algoritmos encuentren la misma calle, se ven las dos líneas
+// una junto a la otra, como en un mapa del metro.
+const SEPARACION_PX = 5;
+let comp = null;      // {r, o, d, optimo, bordes:{}, lineas:{}, visibles:Set}
+
+// Las rutas tienen muchos vértices muy juntos (intersecciones); al desplazar la
+// línea eso produce "rulitos". Simplificamos la geometría (Douglas-Peucker, ~20 m)
+// sólo para dibujarla desplazada.
+function simplificar(ruta, metros = 20) {
+  const Z = 16;                                        // a zoom 16 ≈ 1.5 m por píxel
+  const pts = ruta.map(p => mapa.project(p, Z));
+  return L.LineUtil.simplify(pts, metros / 1.5).map(p => mapa.unproject(p, Z));
+}
+
+function mostrarComparacion(r, o, d) {
+  const conRuta = r.resultados.filter(x => x.ruta);
+  const optimo = Math.min(...conRuta.map(x => x.distancia_m));
+  const n = r.resultados.length;
+  comp = {r, o, d, optimo, bordes: {}, lineas: {},
+          // DFS empieza oculto: su ruta mide cientos de km y tapa a las demás
+          visibles: new Set(conRuta.map(x => x.algoritmo).filter(a => a !== 'DFS'))};
+  r.resultados.forEach((x, i) => {
+    if (!x.ruta) return;
+    const offset = (i - (n - 1) / 2) * SEPARACION_PX;
+    const geom = simplificar(x.ruta);
+    comp.bordes[x.algoritmo] = L.polyline(geom, {color: '#fff', weight: 9, opacity: 0.9, offset, interactive: false});
+    comp.lineas[x.algoritmo] = L.polyline(geom, {color: colorAlg[x.algoritmo], weight: 4.5, opacity: 1, offset, lineJoin: 'round'})
+      .bindTooltip(`<b>${x.algoritmo}</b> · ${fmtDist(x.distancia_m)} · ${fmtMs(x.tiempo_ms)}`, {sticky: true})
+      .on('mouseover', () => resaltar(x.algoritmo)).on('mouseout', () => resaltar(null));
+  });
+  redibujar();
+  encuadrar();
+  pintarTabla();
+}
+
+function redibujar() {
+  for (const a in comp.lineas) { capaRutas.removeLayer(comp.bordes[a]); capaRutas.removeLayer(comp.lineas[a]); }
+  // primero todos los bordes blancos y después las líneas, para que ningún borde tape otra línea
+  const orden = Object.keys(comp.lineas).filter(a => comp.visibles.has(a));
+  orden.forEach(a => comp.bordes[a].addTo(capaRutas));
+  orden.forEach(a => comp.lineas[a].addTo(capaRutas));
+}
+
+function encuadrar() {
+  const visibles = [...comp.visibles].map(a => comp.lineas[a].getBounds());
+  const b = L.latLngBounds([comp.o, comp.d]);
+  visibles.forEach(v => b.extend(v));
+  mapa.invalidateSize(); mapa.fitBounds(b, {padding: [50, 50]});
+}
+
+function resaltar(alg) {
+  if (!comp) return;
+  for (const a in comp.lineas) {
+    const activo = !alg || a === alg;
+    comp.lineas[a].setStyle({opacity: activo ? 1 : 0.15, weight: a === alg ? 6.5 : 4.5});
+    comp.bordes[a].setStyle({opacity: activo ? 0.9 : 0.1});
+  }
+  if (alg && comp.visibles.has(alg)) { comp.bordes[alg].bringToFront(); comp.lineas[alg].bringToFront(); }
+  document.querySelectorAll('#resRuta tr[data-alg]').forEach(tr => tr.classList.toggle('sel', tr.dataset.alg === alg));
+}
+
+// Agrupa algoritmos que encontraron exactamente la misma ruta
+function gruposIguales() {
+  const grupos = {};
+  comp.r.resultados.filter(x => x.ruta).forEach(x => {
+    const clave = JSON.stringify(x.ruta);
+    (grupos[clave] = grupos[clave] || []).push(x.algoritmo);
+  });
+  return Object.values(grupos).filter(g => g.length > 1);
+}
+
+function pintarTabla() {
+  const caja = document.getElementById('resRuta');
+  const iguales = gruposIguales().map(g =>
+    `<li><b>${g.join(', ')}</b> encontraron exactamente la misma ruta (se ven como líneas paralelas).</li>`).join('');
+  caja.innerHTML = `<h3>Comparación de los 7 algoritmos</h3>
+    <div class="ayuda" style="margin-bottom:6px">Pasa el mouse sobre una fila para resaltar su ruta ·
+      clic en la fila para verla sola · casilla para mostrar/ocultar.</div>
+    <table><tr><th></th><th style="text-align:left">Algoritmo</th><th>Tiempo</th><th>Distancia</th><th>vs óptimo</th><th>Expand.</th></tr>
+    ${comp.r.resultados.map(x => `<tr class="click" data-alg="${x.algoritmo}">
+      <td><input type="checkbox" ${comp.visibles.has(x.algoritmo) ? 'checked' : ''} ${x.ruta ? '' : 'disabled'}></td>
+      <td style="text-align:left"><span class="linea-muestra" style="background:${colorAlg[x.algoritmo]}"></span>${x.algoritmo}</td>
+      <td>${fmtMs(x.tiempo_ms)}</td>
+      <td>${x.ruta ? fmtDist(x.distancia_m) : x.estado}</td>
+      <td>${x.ruta ? (x.distancia_m - comp.optimo < 0.5 ? '<span class="optima">óptima</span>' : '+' + (100*(x.distancia_m/comp.optimo - 1)).toFixed(0) + '%') : '—'}</td>
+      <td>${x.expandidos ? x.expandidos.toLocaleString() : '—'}</td></tr>`).join('')}
+    </table>
+    ${iguales ? `<ul class="ayuda" style="padding-left:18px;margin:8px 0 0">${iguales}</ul>` : ''}
+    ${comp.visibles.has('DFS') ? '' : '<div class="ayuda" style="margin-top:6px">DFS está oculto al inicio porque su ruta es enorme; actívalo con su casilla.</div>'}
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button class="secundario" id="btnTodas">Mostrar todas</button>
+      <button class="primario" id="btnCuadricula" style="margin-top:6px">Ver una por una (cuadrícula)</button>
+    </div>`;
+
+  caja.querySelectorAll('tr[data-alg]').forEach(tr => {
+    const alg = tr.dataset.alg, chk = tr.querySelector('input');
+    tr.onmouseenter = () => comp.visibles.has(alg) && resaltar(alg);
+    tr.onmouseleave = () => resaltar(null);
+    chk.onclick = e => {
+      e.stopPropagation();
+      chk.checked ? comp.visibles.add(alg) : comp.visibles.delete(alg);
+      redibujar();
+    };
+    tr.onclick = () => {
+      if (!comp.lineas[alg]) return;
+      const yaSola = comp.visibles.size === 1 && comp.visibles.has(alg);
+      comp.visibles = yaSola ? new Set(Object.keys(comp.lineas).filter(a => a !== 'DFS')) : new Set([alg]);
+      redibujar(); encuadrar(); pintarTabla();
+    };
+  });
+  document.getElementById('btnTodas').onclick = () => {
+    comp.visibles = new Set(Object.keys(comp.lineas)); redibujar(); encuadrar(); pintarTabla();
+  };
+  document.getElementById('btnCuadricula').onclick = abrirCuadricula;
+}
+
+// ------------------------------------------- vista en cuadrícula (un mapa por algoritmo)
+let minimapas = [];
+function abrirCuadricula() {
+  const grid = document.getElementById('cuadricula');
+  cerrarCuadricula();
+  grid.classList.remove('oculto');
+  // Todos los mapas usan la misma escala (la de las rutas razonables) para poder compararlos.
+  const comun = L.latLngBounds([comp.o, comp.d]);
+  comp.r.resultados.forEach(x => x.ruta && x.algoritmo !== 'DFS' && comun.extend(L.latLngBounds(x.ruta)));
+
+  comp.r.resultados.forEach(x => {
+    const tarjeta = document.createElement('div');
+    tarjeta.className = 'tarjeta';
+    const extra = !x.ruta ? x.estado : x.distancia_m - comp.optimo < 0.5 ? 'óptima' : '+' + (100*(x.distancia_m/comp.optimo - 1)).toFixed(0) + '% vs óptima';
+    tarjeta.innerHTML = `<div class="cabeza" style="border-top:5px solid ${colorAlg[x.algoritmo]}">
+        <b>${x.algoritmo}</b>
+        <span>${x.ruta ? fmtDist(x.distancia_m) : ''} · ${extra}</span>
+        <span>${fmtMs(x.tiempo_ms)} · ${x.expandidos ? x.expandidos.toLocaleString() + ' expandidos' : ''}</span>
+      </div><div class="minimapa"></div>`;
+    grid.appendChild(tarjeta);
+    const m = L.map(tarjeta.querySelector('.minimapa'), {zoomControl: false, attributionControl: false, zoomSnap: 0.25});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(m);
+    if (x.ruta) lineaResaltada(x.ruta, colorAlg[x.algoritmo], m, 4);
+    L.circleMarker(comp.o, {radius: 6, color: '#fff', weight: 2, fillColor: '#1a9850', fillOpacity: 1}).addTo(m);
+    L.circleMarker(comp.d, {radius: 6, color: '#fff', weight: 2, fillColor: '#d62728', fillOpacity: 1}).addTo(m);
+    m.fitBounds(x.algoritmo === 'DFS' && x.ruta ? L.latLngBounds(x.ruta) : comun, {padding: [8, 8]});
+    minimapas.push(m);
+  });
+  const info = document.createElement('div');
+  info.className = 'tarjeta info';
+  info.innerHTML = `<b>Vista una por una</b>
+    <p><span class="punto" style="background:var(--verde)"></span>Origen<br>
+       <span class="punto" style="background:var(--rojo)"></span>Destino</p>
+    <p>Todos los mapas tienen la misma escala, excepto DFS (su ruta es demasiado larga).
+       Puedes hacer zoom con la rueda del mouse en cada uno.</p>
+    <button class="primario" id="btnCerrarCuadricula">Volver al mapa</button>`;
+  grid.appendChild(info);
+  document.getElementById('btnCerrarCuadricula').onclick = cerrarCuadricula;
+}
+function cerrarCuadricula() {
+  minimapas.forEach(m => m.remove());
+  minimapas = [];
+  const grid = document.getElementById('cuadricula');
+  grid.innerHTML = '';
+  grid.classList.add('oculto');
+}
+
+// -------------------------------------------------------- emergencias
+async function emergencia(latlng) {
+  estado('Buscando hospital…');
+  const r = await api('/api/emergencia', {punto:[latlng.lat, latlng.lng]});
+  capaEmerg.clearLayers();
+  capaVoronoi.eachLayer(l => {
+    const mia = l.feature.properties.id === r.region;
+    l.setStyle(mia ? {fillOpacity: 0.25, weight: 3, color: '#333'} : {fillOpacity: 0.12, weight: 1.2, color: '#333'});
+  });
+  L.marker(latlng, {icon: icono('#ff7f00')}).bindTooltip('Emergencia').addTo(capaEmerg);
+  L.polyline([latlng, r.origen_latlon], {color:'#ff7f00', dashArray:'4 6', weight:2}).addTo(capaEmerg);
+  const linea = lineaResaltada(r.ruta, COLOR_RUTA, capaEmerg);
+  mapa.invalidateSize(); mapa.fitBounds(linea.getBounds().extend(latlng), {padding:[60, 60]});
+  const caja = document.getElementById('resEmerg');
+  caja.classList.remove('oculto');
+  caja.innerHTML = `<h3>🏥 ${r.hospital}</h3>
+    <div class="fila"><span>Distancia por calle</span><b>${fmtDist(r.distancia_m)}</b></div>
+    <div class="fila"><span>Tiempo estimado de viaje</span><b>${fmtMin(r.tiempo_viaje_s)}</b></div>
+    <div class="fila"><span>Distancia al vértice más cercano</span><b>${fmtDist(r.dist_origen_m)}</b></div>
+    <div class="fila"><span>Tiempo de cálculo (Voronoi + KD + A*)</span><b>${fmtMs(r.t_total_ms)}</b></div>`;
+  estado('Listo.');
+}
+
+iniciar();
+</script>
+</body>
+</html>

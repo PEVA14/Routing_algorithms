@@ -1,0 +1,266 @@
+[
+ {
+  "nombre": "CID - Sucursal San Francisco de Asis",
+  "tipo": "hospital",
+  "lat": 20.710895018320635,
+  "lon": -103.37868579223463
+ },
+ {
+  "nombre": "Centro Medico Puerta de Hierro",
+  "tipo": "hospital",
+  "lat": 20.708711816640196,
+  "lon": -103.41443468139371
+ },
+ {
+  "nombre": "Centro de Cirugía Plástica Estética y Reconstructiva de Occidente",
+  "tipo": "hospital",
+  "lat": 20.668392771788234,
+  "lon": -103.3750388811938
+ },
+ {
+  "nombre": "Centro de Salud Constitución",
+  "tipo": "hospital",
+  "lat": 20.7310812,
+  "lon": -103.3607856
+ },
+ {
+  "nombre": "Centro de Salud EL ZAPOTE",
+  "tipo": "clinic",
+  "lat": 20.65480662277627,
+  "lon": -103.41685265632609
+ },
+ {
+  "nombre": "Centro de Salud Nuevo Vergel",
+  "tipo": "clinic",
+  "lat": 20.752579507303867,
+  "lon": -103.36292855310644
+ },
+ {
+  "nombre": "Centro de Salud Santa Margarita",
+  "tipo": "clinic",
+  "lat": 20.733268006755804,
+  "lon": -103.42266880440727
+ },
+ {
+  "nombre": "Centro de Salud Tesistán",
+  "tipo": "clinic",
+  "lat": 20.799025434175288,
+  "lon": -103.47572416772059
+ },
+ {
+  "nombre": "Centro de Salud Zapopan Norte No 1",
+  "tipo": "hospital",
+  "lat": 20.7236283,
+  "lon": -103.4001848
+ },
+ {
+  "nombre": "Centro de Salud de La Martinica",
+  "tipo": "hospital",
+  "lat": 20.746762106410365,
+  "lon": -103.36715965961994
+ },
+ {
+  "nombre": "Cruz Verde Santa Lucía",
+  "tipo": "clinic",
+  "lat": 20.79904145671247,
+  "lon": -103.49588814566755
+ },
+ {
+  "nombre": "Cruz Verde de Zapopan",
+  "tipo": "hospital",
+  "lat": 20.7296985,
+  "lon": -103.3840302
+ },
+ {
+  "nombre": "Hospital Angeles del Carmen",
+  "tipo": "hospital",
+  "lat": 20.680729996118433,
+  "lon": -103.39840706963238
+ },
+ {
+  "nombre": "Hospital Ayala",
+  "tipo": "hospital",
+  "lat": 20.6796529,
+  "lon": -103.360997
+ },
+ {
+  "nombre": "Hospital Bernardette",
+  "tipo": "hospital",
+  "lat": 20.67691,
+  "lon": -103.379509
+ },
+ {
+  "nombre": "Hospital Colonias",
+  "tipo": "hospital",
+  "lat": 20.6767359,
+  "lon": -103.366366
+ },
+ {
+  "nombre": "Hospital Country 2000",
+  "tipo": "hospital",
+  "lat": 20.70360221788726,
+  "lon": -103.36446126719922
+ },
+ {
+  "nombre": "Hospital Dr. Ángel Leaño",
+  "tipo": "hospital",
+  "lat": 20.758589912732614,
+  "lon": -103.41288761144706
+ },
+ {
+  "nombre": "Hospital General De Occidente",
+  "tipo": "hospital",
+  "lat": 20.717124441098843,
+  "lon": -103.37029843406599
+ },
+ {
+  "nombre": "Hospital General Regional Clinica #46",
+  "tipo": "hospital",
+  "lat": 20.647466116028323,
+  "lon": -103.3600806475296
+ },
+ {
+  "nombre": "Hospital General de Occidente Zoquipan",
+  "tipo": "hospital",
+  "lat": 20.7171695,
+  "lon": -103.369558
+ },
+ {
+  "nombre": "Hospital General de Zapopan (Civil) (Hospitalito)",
+  "tipo": "hospital",
+  "lat": 20.724533548529415,
+  "lon": -103.39606585068147
+ },
+ {
+  "nombre": "Hospital Jardines de Guadalupe",
+  "tipo": "hospital",
+  "lat": 20.6650608,
+  "lon": -103.4200084
+ },
+ {
+  "nombre": "Hospital Psiquiátrico San Juan de Dios",
+  "tipo": "hospital",
+  "lat": 20.72188191459085,
+  "lon": -103.38589400746136
+ },
+ {
+  "nombre": "Hospital Real de San José",
+  "tipo": "hospital",
+  "lat": 20.721642423533186,
+  "lon": -103.42941454848848
+ },
+ {
+  "nombre": "Hospital Regional Dr. Valentín Gómez Farías",
+  "tipo": "hospital",
+  "lat": 20.718601013130005,
+  "lon": -103.38723990560008
+ },
+ {
+  "nombre": "Hospital Regional ISSSTE",
+  "tipo": "hospital",
+  "lat": 20.71860165426957,
+  "lon": -103.38717715053956
+ },
+ {
+  "nombre": "Hospital San Javier",
+  "tipo": "hospital",
+  "lat": 20.687975954607257,
+  "lon": -103.38957046341812
+ },
+ {
+  "nombre": "Hospital San Pío",
+  "tipo": "hospital",
+  "lat": 20.6878439,
+  "lon": -103.378202
+ },
+ {
+  "nombre": "Hospital Santa Margarita",
+  "tipo": "hospital",
+  "lat": 20.681533359804483,
+  "lon": -103.35788640097402
+ },
+ {
+  "nombre": "Hospital Santa María Chapalita",
+  "tipo": "hospital",
+  "lat": 20.667259783047196,
+  "lon": -103.40830298139493
+ },
+ {
+  "nombre": "Hospital Vallarta",
+  "tipo": "hospital",
+  "lat": 20.6757503,
+  "lon": -103.379169
+ },
+ {
+  "nombre": "Hospital Ángel Leaño",
+  "tipo": "hospital",
+  "lat": 20.672864584848227,
+  "lon": -103.35978399012028
+ },
+ {
+  "nombre": "IMSS Clinica 178",
+  "tipo": "hospital",
+  "lat": 20.658200695988135,
+  "lon": -103.43989943896429
+ },
+ {
+  "nombre": "IMSS Clinica 89",
+  "tipo": "hospital",
+  "lat": 20.6641334,
+  "lon": -103.367791
+ },
+ {
+  "nombre": "IMSS Clínica Número 53",
+  "tipo": "clinic",
+  "lat": 20.72154293158554,
+  "lon": -103.38798776267328
+ },
+ {
+  "nombre": "Instituto Pediacrítica",
+  "tipo": "centre",
+  "lat": 20.708255,
+  "lon": -103.4147385
+ },
+ {
+  "nombre": "México Americano",
+  "tipo": "hospital",
+  "lat": 20.69149764581125,
+  "lon": -103.36990980325918
+ },
+ {
+  "nombre": "Real San José",
+  "tipo": "hospital",
+  "lat": 20.672570152846493,
+  "lon": -103.40924008488092
+ },
+ {
+  "nombre": "SALME",
+  "tipo": "hospital",
+  "lat": 20.7180093,
+  "lon": -103.3713352
+ },
+ {
+  "nombre": "Sanatorio Guadalajara",
+  "tipo": "hospital",
+  "lat": 20.678339780483558,
+  "lon": -103.3713134586339
+ },
+ {
+  "nombre": "Servicios Medicos CUCEA",
+  "tipo": "hospital",
+  "lat": 20.7394666,
+  "lon": -103.3799667
+ },
+ {
+  "nombre": "Unidad Médica Familiar ISSSTE - Tuzanía",
+  "tipo": "hospital",
+  "lat": 20.7369401,
+  "lon": -103.4043002
+ },
+ {
+  "nombre": "Unidad Médica del Valle",
+  "tipo": "clinic",
+  "lat": 20.7408106,
+  "lon": -103.4269924
+ }
+]
