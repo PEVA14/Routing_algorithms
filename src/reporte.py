@@ -207,8 +207,9 @@ def generar():
          "Convierte una posición GPS (latitud, longitud) a coordenadas planas UTM y encuentra la intersección "
          "más cercana usando un árbol KD implementado por nosotros."),
         ("Planeador de rutas. ",
-         "Implementamos desde cero siete algoritmos de búsqueda (BFS, DFS, UCS, IDDFS, bidireccional, "
-         "primero el mejor y A*), los comparamos y elegimos A* como algoritmo por defecto."),
+         "Compara siete algoritmos de búsqueda: seis con la librería SimpleAI (BFS, DFS, UCS, IDDFS, "
+         "primero el mejor y A*) y la búsqueda bidireccional, que implementamos nosotros porque SimpleAI no "
+         "la incluye. Elegimos A* como algoritmo por defecto."),
         ("Servicio de emergencias. ",
          f"Ubica {len(c3['hospitales'])} hospitales y centros de salud del mapa, divide el mapa en regiones de "
          "Voronoi (una por hospital) y, dada una ubicación, traza la ruta al hospital de su región."),
@@ -222,8 +223,8 @@ def generar():
     doc.add_paragraph(
         "Herramientas: Python 3.12, OSMnx (descarga del mapa), pyproj (conversión de coordenadas), geopy "
         "(distancias geodésicas), SciPy (cálculo del diagrama de Voronoi), Shapely (recorte de polígonos), "
-        "Flask y Leaflet (interfaz web) y Matplotlib (gráficas). El árbol KD y los siete algoritmos de "
-        "búsqueda son implementación propia, como lo pide el proyecto.")
+        "Flask y Leaflet (interfaz web), Matplotlib (gráficas) y SimpleAI (algoritmos de búsqueda). El árbol KD "
+        "y la búsqueda bidireccional son implementación propia.")
 
     # ------------------------------------------------------------ 2. KD
     doc.add_heading("2. Componente 1: búsqueda optimizada con árbol KD", level=1)
@@ -276,12 +277,19 @@ def generar():
     # ------------------------------------------------------- 3. Búsqueda
     doc.add_heading("3. Componente 2: evaluación de algoritmos de búsqueda", level=1)
     doc.add_heading("3.1 Algoritmos implementados", level=2)
+    doc.add_paragraph(
+        "Para usar SimpleAI, el mapa se describe como un problema de búsqueda (clase SearchProblem): el "
+        "estado es un vértice del grafo, las acciones son las calles que salen de él, el costo de una acción "
+        "es la longitud de la calle en metros, la meta es llegar al vértice destino y la heurística es la "
+        "distancia en línea recta. Todos se ejecutan con graph_search=True para no repetir vértices, porque "
+        "el mapa tiene muchos ciclos. SimpleAI no ofrece búsqueda bidireccional, así que la programamos "
+        "nosotros sobre la misma estructura del grafo.")
     for nombre, desc in [
         ("BFS (amplitud): ", "explora por niveles con una cola; encuentra la ruta con menos calles, no la más corta en metros."),
         ("DFS (profundidad): ", "explora con una pila hasta el fondo de cada camino; encuentra alguna ruta, sin ninguna garantía de calidad."),
         ("UCS (costo uniforme / Dijkstra): ", "expande siempre el vértice con menor distancia acumulada; garantiza la ruta más corta."),
-        ("IDDFS (profundización iterativa): ", "repite DFS con límite de profundidad 0, 1, 2, … hasta encontrar el destino. Para que no sea exponencial en un grafo con ciclos, en cada iteración se recuerda la menor profundidad con la que se llegó a cada vértice."),
-        ("Bidireccional: ", "corre una búsqueda de costo uniforme desde el origen (aristas hacia adelante) y otra desde el destino (aristas en reversa) hasta que se encuentran; también es óptima."),
+        ("IDDFS (profundización iterativa): ", "repite DFS con límite de profundidad 0, 1, 2, … hasta encontrar el destino. Con graph_search=True no repite vértices dentro de cada iteración; esto evita que sea exponencial, pero a veces bloquea un vértice alcanzado primero por un camino largo y la ruta final tiene más calles de las necesarias."),
+        ("Bidireccional (implementación propia): ", "corre una búsqueda de costo uniforme desde el origen (aristas hacia adelante) y otra desde el destino (aristas en reversa) hasta que se encuentran; también es óptima."),
         ("Primero el mejor (voraz): ", "expande el vértice que parece más cercano al destino según la heurística h(n), ignorando lo ya recorrido."),
         ("A*: ", "expande el vértice con menor f(n) = g(n) + h(n), es decir, distancia recorrida más distancia estimada que falta."),
     ]:
@@ -327,7 +335,7 @@ def generar():
     L = lambda a, c="> 5 km": resumen2[(c, a)]
     for texto in [
         f"DFS es rápido para encontrar una ruta, pero la ruta es inservible: en promedio fue "
-        f"{L('DFS', '< 1 km')['extra']:,.0f} % más larga que la óptima en distancias cortas (rutas de cientos de "
+        f"{L('DFS', '< 1 km')['extra']:,.0f} % más larga que la óptima en distancias cortas (rutas de decenas de "
         "kilómetros para destinos a menos de 1 km), porque se adentra en un camino sin considerar hacia dónde va.",
         f"BFS e IDDFS encuentran la ruta con menos cuadras, no la de menos metros; sus rutas fueron, en promedio, hasta "
         f"{max(L('BFS', c)['extra'] for c in CATS):.0f} % más largas. Además IDDFS es por mucho el más lento "
@@ -337,18 +345,25 @@ def generar():
         f"{L('Primero el mejor')['exp']:.0f} vértices expandidos en promedio para más de 5 km), pero como "
         f"ignora la distancia recorrida sus rutas fueron entre {min(L('Primero el mejor', c)['extra'] for c in CATS):.0f} % "
         f"y {max(L('Primero el mejor', c)['extra'] for c in CATS):.0f} % más largas que la óptima.",
-        f"UCS, Bidireccional y A* encontraron la ruta óptima en las 15 parejas. Entre ellos, A* fue el más "
-        f"rápido: para más de 5 km tardó {ms(L('A*')['t'])} ms contra {ms(L('Bidireccional')['t'])} ms de la "
-        f"bidireccional y {ms(L('UCS')['t'])} ms de UCS, y expandió unas "
-        f"{L('UCS')['exp']/L('A*')['exp']:.0f} veces menos vértices que UCS. La heurística de línea recta guía "
-        "la búsqueda hacia el destino en lugar de crecer en círculo en todas direcciones.",
+        f"UCS, Bidireccional y A* encontraron la ruta óptima en las 15 parejas. A* fue el que menos trabajo "
+        f"hizo: para más de 5 km expandió {L('A*')['exp']:,.0f} vértices en promedio, contra "
+        f"{L('Bidireccional')['exp']:,.0f} de la bidireccional y {L('UCS')['exp']:,.0f} de UCS (unas "
+        f"{L('UCS')['exp']/L('A*')['exp']:.0f} veces menos que UCS). La heurística de línea recta guía la "
+        "búsqueda hacia el destino en lugar de crecer en círculo en todas direcciones.",
+        f"En tiempo, la bidireccional fue la más rápida ({ms(L('Bidireccional')['t'])} ms contra "
+        f"{ms(L('A*')['t'])} ms de A* y {ms(L('UCS')['t'])} ms de UCS para más de 5 km). Esta comparación no es "
+        "pareja: A* y UCS corren dentro de SimpleAI, que crea un objeto por cada nodo y, con graph_search, "
+        "revisa toda la frontera cada vez que agrega un vecino; la bidireccional es código propio sin ese "
+        "costo extra. Entre los dos algoritmos que sí se ejecutan en igualdad de condiciones (ambos con "
+        f"SimpleAI), A* fue unas {L('UCS')['t']/L('A*')['t']:.0f} veces más rápido que UCS.",
     ]:
         doc.add_paragraph(texto, style="List Bullet")
     p = doc.add_paragraph()
     p.add_run("Algoritmo elegido por defecto: A*. ").bold = True
-    p.add_run("Es el único que combina las dos cosas que necesita un planeador de rutas: siempre da la ruta "
-              "más corta (igual que UCS y bidireccional) y es el más rápido de los algoritmos óptimos, con "
-              "una ventaja que crece conforme aumenta la distancia del viaje.")
+    p.add_run("Siempre da la ruta más corta (igual que UCS y bidireccional) y es el algoritmo óptimo que "
+              "menos vértices explora, con una ventaja que crece conforme aumenta la distancia del viaje. Su "
+              "tiempo medido incluye el costo extra de SimpleAI; con la misma implementación sería también "
+              "el más rápido de los óptimos, como lo muestra su ventaja sobre UCS.")
 
     # ------------------------------------------------------- 4. Emergencias
     doc.add_heading("4. Componente 3: servicio de emergencias", level=1)

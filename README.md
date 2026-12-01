@@ -1,6 +1,6 @@
 # Planeador de rutas y servicio de emergencias – Guadalajara/Zapopan
 
-Proyecto de Algoritmos: árbol KD, 7 algoritmos de búsqueda (implementación propia) y Voronoi para hospitales,
+Proyecto de Algoritmos: árbol KD, 7 algoritmos de búsqueda (6 con SimpleAI y la bidireccional propia) y Voronoi para hospitales,
 con interfaz web. Mapa: 10 km alrededor del Tec Campus GDL (OpenStreetMap vía OSMnx).
 
 ## Instalación (una sola vez)
@@ -34,7 +34,7 @@ Los resultados quedan en `results/` (JSON/CSV/PNG).
 | `src/mapa.py` | Descarga/carga el grafo y lo proyecta a UTM |
 | `src/coordenadas.py` | Conversión lat/lon ↔ UTM (pyproj) |
 | `src/kdtree.py` | Árbol KD propio + búsqueda exhaustiva |
-| `src/busqueda.py` | BFS, DFS, UCS, IDDFS, Bidireccional, Primero el mejor, A* |
+| `src/busqueda.py` | El mapa como `SearchProblem` de SimpleAI (BFS, DFS, UCS, IDDFS, Primero el mejor, A*) + Bidireccional propia |
 | `src/emergencias.py` | Hospitales, Voronoi y ruta al hospital |
 | `src/lugares.py` | Las 20 coordenadas de prueba |
 | `src/componente1-3.py` | Scripts de evaluación |

@@ -1,14 +1,23 @@
-"""Implementación propia de 7 algoritmos de búsqueda sobre el grafo de calles.
+"""Algoritmos de búsqueda para el planeador de rutas.
 
-Todos reciben un objeto `Grafo` y regresan un diccionario con:
+Seis algoritmos se ejecutan con la librería SimpleAI (BFS, DFS, UCS, IDDFS,
+Primero el mejor y A*). Para usarlos, el mapa se describe como un
+`SearchProblem` (clase `ProblemaRuta`).
+
+SimpleAI NO incluye búsqueda bidireccional, así que esa es implementación propia
+(función `bidireccional`).
+
+Todos los algoritmos reciben un objeto `Grafo` y regresan un diccionario con:
     ruta       -> lista de IDs de vértices desde el origen hasta el destino
     costo      -> longitud de la ruta en metros
-    expandidos -> número de vértices expandidos (sacados de la frontera)
+    expandidos -> número de vértices expandidos
 """
 import heapq
 import math
 import time
-from collections import deque
+
+from simpleai.search import (SearchProblem, astar, breadth_first, depth_first, greedy,
+                             iterative_limited_depth_first, uniform_cost)
 
 
 class TiempoExcedido(Exception):
@@ -49,21 +58,12 @@ class Grafo:
             total += dict(self.sucesores[u])[v]
         return total
 
-
     def tiempo_ruta(self, ruta):
         """Tiempo estimado (s) usando las velocidades de OSMnx."""
         return sum(self.tiempos[(u, v)] for u, v in zip(ruta, ruta[1:]))
 
 
 # ----------------------------------------------------------------- utilidades
-def _reconstruir(padres, destino):
-    ruta = [destino]
-    while padres[ruta[-1]] is not None:
-        ruta.append(padres[ruta[-1]])
-    ruta.reverse()
-    return ruta
-
-
 class _Reloj:
     """Lanza TiempoExcedido si un algoritmo tarda más de `limite` segundos."""
 
@@ -77,122 +77,89 @@ class _Reloj:
             raise TiempoExcedido()
 
 
+def _reconstruir(padres, destino):
+    ruta = [destino]
+    while padres[ruta[-1]] is not None:
+        ruta.append(padres[ruta[-1]])
+    ruta.reverse()
+    return ruta
+
+
 def _resultado(g, ruta, expandidos):
     if ruta is None:
         return dict(ruta=None, costo=math.inf, expandidos=expandidos)
     return dict(ruta=ruta, costo=g.costo_ruta(ruta), expandidos=expandidos)
 
 
-# ------------------------------------------------------------- no informadas
-def bfs(g, inicio, meta, limite=None):
-    """Búsqueda en amplitud: encuentra la ruta con MENOS calles (aristas)."""
-    reloj = _Reloj(limite)
-    padres = {inicio: None}
-    cola = deque([inicio])
-    expandidos = 0
-    while cola:
-        u = cola.popleft()
-        expandidos += 1
-        reloj.tic()
-        if u == meta:
-            return _resultado(g, _reconstruir(padres, meta), expandidos)
-        for v, _ in g.sucesores[u]:
-            if v not in padres:
-                padres[v] = u
-                cola.append(v)
-    return _resultado(g, None, expandidos)
+# ------------------------------------------------- el mapa como problema SimpleAI
+class ProblemaRuta(SearchProblem):
+    """El mapa de calles descrito como problema de búsqueda de SimpleAI.
 
-
-def dfs(g, inicio, meta, limite=None):
-    """Búsqueda en profundidad: encuentra ALGUNA ruta (normalmente muy larga)."""
-    reloj = _Reloj(limite)
-    padres = {inicio: None}
-    pila = [inicio]
-    visitados = set()
-    expandidos = 0
-    while pila:
-        u = pila.pop()
-        if u in visitados:
-            continue
-        visitados.add(u)
-        expandidos += 1
-        reloj.tic()
-        if u == meta:
-            return _resultado(g, _reconstruir(padres, meta), expandidos)
-        for v, _ in g.sucesores[u]:
-            if v not in visitados:
-                padres[v] = u
-                pila.append(v)
-    return _resultado(g, None, expandidos)
-
-
-def ucs(g, inicio, meta, limite=None):
-    """Búsqueda de costo uniforme (Dijkstra): ruta de MENOR distancia."""
-    reloj = _Reloj(limite)
-    dist = {inicio: 0.0}
-    padres = {inicio: None}
-    frontera = [(0.0, inicio)]
-    cerrados = set()
-    expandidos = 0
-    while frontera:
-        d, u = heapq.heappop(frontera)
-        if u in cerrados:
-            continue
-        cerrados.add(u)
-        expandidos += 1
-        reloj.tic()
-        if u == meta:
-            return _resultado(g, _reconstruir(padres, meta), expandidos)
-        for v, w in g.sucesores[u]:
-            nd = d + w
-            if nd < dist.get(v, math.inf):
-                dist[v] = nd
-                padres[v] = u
-                heapq.heappush(frontera, (nd, v))
-    return _resultado(g, None, expandidos)
-
-
-def iddfs(g, inicio, meta, limite=None):
-    """Profundización iterativa: DFS limitada a profundidad 0, 1, 2, ...
-
-    Para que no sea exponencial en un grafo con ciclos, en cada iteración se
-    recuerda la menor profundidad con la que se llegó a cada vértice y sólo se
-    vuelve a explorar si se llega con una profundidad menor.
+    - Estado:  el ID de un vértice (una esquina del mapa).
+    - Acción:  tomar una calle que sale del vértice -> tupla (vecino, metros).
+    - Costo:   los metros de esa calle.
+    - Meta:    llegar al vértice destino.
+    - Heurística: distancia en línea recta al destino.
     """
-    reloj = _Reloj(limite)
-    expandidos = 0
-    profundidad = 0
-    while True:
-        mejor_prof = {inicio: 0}
-        padres = {inicio: None}
-        pila = [(inicio, 0)]
-        quedan_mas = False          # ¿algún vértice quedó cortado por el límite?
-        while pila:
-            u, d = pila.pop()
-            if d > mejor_prof.get(u, math.inf):
-                continue
-            expandidos += 1
-            reloj.tic()
-            if u == meta:
-                return _resultado(g, _reconstruir(padres, meta), expandidos)
-            if d == profundidad:
-                quedan_mas = quedan_mas or bool(g.sucesores[u])
-                continue
-            for v, _ in g.sucesores[u]:
-                if d + 1 < mejor_prof.get(v, math.inf):
-                    mejor_prof[v] = d + 1
-                    padres[v] = u
-                    pila.append((v, d + 1))
-        if not quedan_mas:
-            return _resultado(g, None, expandidos)
-        profundidad += 1
+
+    def __init__(self, g, inicio, meta, reloj):
+        super().__init__(initial_state=inicio)
+        self.g = g
+        self.meta = meta
+        self.reloj = reloj
+        self.expandidos = 0       # SimpleAI llama a actions() una vez por vértice expandido
+
+    def actions(self, state):
+        self.expandidos += 1
+        self.reloj.tic()
+        return self.g.sucesores[state]          # [(vecino, metros), ...]
+
+    def result(self, state, action):
+        vecino, _ = action
+        return vecino
+
+    def cost(self, state, action, state2):
+        _, metros = action
+        return metros
+
+    def is_goal(self, state):
+        return state == self.meta
+
+    def heuristic(self, state):
+        return self.g.h(state, self.meta)
 
 
+def _con_simpleai(funcion_simpleai):
+    """Convierte un algoritmo de SimpleAI en una función (g, inicio, meta, limite)
+    que regresa el mismo diccionario que todos los demás algoritmos."""
+
+    def algoritmo(g, inicio, meta, limite=None):
+        problema = ProblemaRuta(g, inicio, meta, _Reloj(limite))
+        # graph_search=True: SimpleAI recuerda los vértices ya visitados; sin esto
+        # daría vueltas infinitas en las manzanas (el mapa tiene muchos ciclos).
+        nodo = funcion_simpleai(problema, graph_search=True)
+        ruta = [estado for _, estado in nodo.path()] if nodo else None
+        return _resultado(g, ruta, problema.expandidos)
+
+    algoritmo.__name__ = funcion_simpleai.__name__
+    return algoritmo
+
+
+bfs = _con_simpleai(breadth_first)
+dfs = _con_simpleai(depth_first)
+ucs = _con_simpleai(uniform_cost)
+iddfs = _con_simpleai(iterative_limited_depth_first)
+primero_el_mejor = _con_simpleai(greedy)
+a_estrella = _con_simpleai(astar)
+
+
+# ------------------------------------------ bidireccional (implementación propia)
 def bidireccional(g, inicio, meta, limite=None):
-    """Búsqueda bidireccional de costo uniforme: un Dijkstra desde el origen
-    (siguiendo aristas hacia adelante) y otro desde el destino (siguiendo
-    aristas en reversa). Termina cuando las dos fronteras se encuentran y ya
-    no se puede mejorar la mejor ruta encontrada."""
+    """Búsqueda bidireccional de costo uniforme (SimpleAI no la incluye).
+
+    Un Dijkstra desde el origen (siguiendo aristas hacia adelante) y otro desde
+    el destino (siguiendo aristas en reversa). Termina cuando las dos fronteras
+    ya no pueden mejorar la mejor ruta encontrada."""
     reloj = _Reloj(limite)
     if inicio == meta:
         return _resultado(g, [inicio], 1)
@@ -228,57 +195,6 @@ def bidireccional(g, inicio, meta, limite=None):
     vuelta = _reconstruir(padres[1], punto_union)   # punto_union ... meta (al revés)
     vuelta.reverse()
     return _resultado(g, ida + vuelta[1:], expandidos)
-
-
-# ---------------------------------------------------------------- informadas
-def primero_el_mejor(g, inicio, meta, limite=None):
-    """Búsqueda voraz primero-el-mejor: expande siempre el vértice que se ve
-    más cerca del destino en línea recta, sin importar lo ya recorrido."""
-    reloj = _Reloj(limite)
-    padres = {inicio: None}
-    frontera = [(g.h(inicio, meta), inicio)]
-    cerrados = set()
-    expandidos = 0
-    while frontera:
-        _, u = heapq.heappop(frontera)
-        if u in cerrados:
-            continue
-        cerrados.add(u)
-        expandidos += 1
-        reloj.tic()
-        if u == meta:
-            return _resultado(g, _reconstruir(padres, meta), expandidos)
-        for v, _ in g.sucesores[u]:
-            if v not in cerrados and v not in padres:
-                padres[v] = u
-                heapq.heappush(frontera, (g.h(v, meta), v))
-    return _resultado(g, None, expandidos)
-
-
-def a_estrella(g, inicio, meta, limite=None):
-    """A*: f(n) = g(n) + h(n). Con heurística admisible encuentra la ruta óptima."""
-    reloj = _Reloj(limite)
-    dist = {inicio: 0.0}
-    padres = {inicio: None}
-    frontera = [(g.h(inicio, meta), 0.0, inicio)]
-    cerrados = set()
-    expandidos = 0
-    while frontera:
-        _, d, u = heapq.heappop(frontera)
-        if u in cerrados:
-            continue
-        cerrados.add(u)
-        expandidos += 1
-        reloj.tic()
-        if u == meta:
-            return _resultado(g, _reconstruir(padres, meta), expandidos)
-        for v, w in g.sucesores[u]:
-            nd = d + w
-            if nd < dist.get(v, math.inf):
-                dist[v] = nd
-                padres[v] = u
-                heapq.heappush(frontera, (nd + g.h(v, meta), nd, v))
-    return _resultado(g, None, expandidos)
 
 
 ALGORITMOS = {

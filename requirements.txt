@@ -8,3 +8,4 @@ pyproj==3.8.0
 python-docx==1.2.0
 scipy==1.18.1
 shapely==2.2.0
+simpleai==0.8.3

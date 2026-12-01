@@ -7,10 +7,10 @@
   "linea_recta_m": 659.9,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 0.05629198858514428,
+  "tiempo_ms": 0.43458404252305627,
   "distancia_ruta_m": 1066.3111033958785,
   "aristas": 13,
-  "expandidos": 217
+  "expandidos": 216
  },
  {
   "pareja": 1,
@@ -20,10 +20,10 @@
   "linea_recta_m": 659.9,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 0.20112498896196485,
-  "distancia_ruta_m": 39528.26816907167,
-  "aristas": 364,
-  "expandidos": 425
+  "tiempo_ms": 1869.237708975561,
+  "distancia_ruta_m": 3648.7729519499867,
+  "aristas": 56,
+  "expandidos": 27593
  },
  {
   "pareja": 1,
@@ -33,10 +33,10 @@
   "linea_recta_m": 659.9,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 0.13808399671688676,
+  "tiempo_ms": 0.9756250074133277,
   "distancia_ruta_m": 1027.6544245502907,
   "aristas": 17,
-  "expandidos": 282
+  "expandidos": 281
  },
  {
   "pareja": 1,
@@ -46,10 +46,10 @@
   "linea_recta_m": 659.9,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 0.34187501296401024,
+  "tiempo_ms": 1.2537919683381915,
   "distancia_ruta_m": 1066.3111033958785,
   "aristas": 13,
-  "expandidos": 1111
+  "expandidos": 985
  },
  {
   "pareja": 1,
@@ -59,7 +59,7 @@
   "linea_recta_m": 659.9,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 0.08504200377501547,
+  "tiempo_ms": 0.08349999552592635,
   "distancia_ruta_m": 1027.6544245502907,
   "aristas": 17,
   "expandidos": 137
@@ -72,10 +72,10 @@
   "linea_recta_m": 659.9,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.012750009773299098,
+  "tiempo_ms": 0.05958403926342726,
   "distancia_ruta_m": 1066.3111033958785,
   "aristas": 13,
-  "expandidos": 16
+  "expandidos": 15
  },
  {
   "pareja": 1,
@@ -85,10 +85,10 @@
   "linea_recta_m": 659.9,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 0.03462500171735883,
+  "tiempo_ms": 0.16641704132780433,
   "distancia_ruta_m": 1027.6544245502907,
   "aristas": 17,
-  "expandidos": 53
+  "expandidos": 52
  },
  {
   "pareja": 2,
@@ -98,10 +98,10 @@
   "linea_recta_m": 853.4,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 0.03129098331555724,
+  "tiempo_ms": 0.2139579737558961,
   "distancia_ruta_m": 885.725882751596,
   "aristas": 13,
-  "expandidos": 135
+  "expandidos": 134
  },
  {
   "pareja": 2,
@@ -111,10 +111,10 @@
   "linea_recta_m": 853.4,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 11.775750026572496,
-  "distancia_ruta_m": 61010.02271295505,
-  "aristas": 591,
-  "expandidos": 27193
+  "tiempo_ms": 1849.5149580412544,
+  "distancia_ruta_m": 23463.977558986455,
+  "aristas": 222,
+  "expandidos": 27327
  },
  {
   "pareja": 2,
@@ -124,10 +124,10 @@
   "linea_recta_m": 853.4,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 0.05020800745114684,
+  "tiempo_ms": 0.28737500542774796,
   "distancia_ruta_m": 885.725882751596,
   "aristas": 13,
-  "expandidos": 120
+  "expandidos": 119
  },
  {
   "pareja": 2,
@@ -137,10 +137,10 @@
   "linea_recta_m": 853.4,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 0.19933297880925238,
+  "tiempo_ms": 0.6204579840414226,
   "distancia_ruta_m": 885.725882751596,
   "aristas": 13,
-  "expandidos": 752
+  "expandidos": 526
  },
  {
   "pareja": 2,
@@ -150,7 +150,7 @@
   "linea_recta_m": 853.4,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 0.04041698412038386,
+  "tiempo_ms": 0.04354101838544011,
   "distancia_ruta_m": 885.725882751596,
   "aristas": 13,
   "expandidos": 71
@@ -163,10 +163,10 @@
   "linea_recta_m": 853.4,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.009874987881630659,
+  "tiempo_ms": 0.04158297087997198,
   "distancia_ruta_m": 885.725882751596,
   "aristas": 13,
-  "expandidos": 14
+  "expandidos": 13
  },
  {
   "pareja": 2,
@@ -176,10 +176,10 @@
   "linea_recta_m": 853.4,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 0.011665979400277138,
+  "tiempo_ms": 0.04883401561528444,
   "distancia_ruta_m": 885.725882751596,
   "aristas": 13,
-  "expandidos": 17
+  "expandidos": 16
  },
  {
   "pareja": 3,
@@ -189,10 +189,10 @@
   "linea_recta_m": 612.3,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 0.14925000141374767,
+  "tiempo_ms": 1.813792041502893,
   "distancia_ruta_m": 1407.76953045619,
   "aristas": 21,
-  "expandidos": 607
+  "expandidos": 606
  },
  {
   "pareja": 3,
@@ -202,10 +202,10 @@
   "linea_recta_m": 612.3,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 10.576749977190048,
-  "distancia_ruta_m": 2775.321884294742,
-  "aristas": 38,
-  "expandidos": 27637
+  "tiempo_ms": 1855.180584010668,
+  "distancia_ruta_m": 8125.006083112072,
+  "aristas": 63,
+  "expandidos": 27535
  },
  {
   "pareja": 3,
@@ -215,10 +215,10 @@
   "linea_recta_m": 612.3,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 0.1263330050278455,
+  "tiempo_ms": 0.8635419653728604,
   "distancia_ruta_m": 1315.9785698110563,
   "aristas": 22,
-  "expandidos": 284
+  "expandidos": 283
  },
  {
   "pareja": 3,
@@ -228,10 +228,10 @@
   "linea_recta_m": 612.3,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 1.4050829922780395,
+  "tiempo_ms": 2.802249975502491,
   "distancia_ruta_m": 1407.76953045619,
   "aristas": 21,
-  "expandidos": 4414
+  "expandidos": 2075
  },
  {
   "pareja": 3,
@@ -241,7 +241,7 @@
   "linea_recta_m": 612.3,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 0.09024998871609569,
+  "tiempo_ms": 0.089749984908849,
   "distancia_ruta_m": 1315.9785698110563,
   "aristas": 22,
   "expandidos": 148
@@ -254,10 +254,10 @@
   "linea_recta_m": 612.3,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.02804200630635023,
+  "tiempo_ms": 0.13975001638755202,
   "distancia_ruta_m": 1407.76953045619,
   "aristas": 21,
-  "expandidos": 38
+  "expandidos": 37
  },
  {
   "pareja": 3,
@@ -267,10 +267,10 @@
   "linea_recta_m": 612.3,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 0.08945798617787659,
+  "tiempo_ms": 0.5336249596439302,
   "distancia_ruta_m": 1315.9785698110563,
   "aristas": 22,
-  "expandidos": 140
+  "expandidos": 139
  },
  {
   "pareja": 4,
@@ -280,10 +280,10 @@
   "linea_recta_m": 689.8,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 0.1428749819751829,
+  "tiempo_ms": 1.6944999806582928,
   "distancia_ruta_m": 967.7527228927446,
   "aristas": 17,
-  "expandidos": 528
+  "expandidos": 527
  },
  {
   "pareja": 4,
@@ -293,10 +293,10 @@
   "linea_recta_m": 689.8,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 3.8462090014945716,
-  "distancia_ruta_m": 403001.3343913578,
-  "aristas": 4039,
-  "expandidos": 8780
+  "tiempo_ms": 129.6963340137154,
+  "distancia_ruta_m": 188771.63661330056,
+  "aristas": 1825,
+  "expandidos": 4870
  },
  {
   "pareja": 4,
@@ -306,10 +306,10 @@
   "linea_recta_m": 689.8,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 0.19283400615677238,
+  "tiempo_ms": 2.257583022583276,
   "distancia_ruta_m": 967.7527228927446,
   "aristas": 17,
-  "expandidos": 341
+  "expandidos": 340
  },
  {
   "pareja": 4,
@@ -319,10 +319,10 @@
   "linea_recta_m": 689.8,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 3.0767499993089586,
-  "distancia_ruta_m": 1063.9630344577909,
-  "aristas": 17,
-  "expandidos": 9217
+  "tiempo_ms": 6.189708015881479,
+  "distancia_ruta_m": 1765.2671739390703,
+  "aristas": 23,
+  "expandidos": 3032
  },
  {
   "pareja": 4,
@@ -332,7 +332,7 @@
   "linea_recta_m": 689.8,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 0.16320898430421948,
+  "tiempo_ms": 0.1580420066602528,
   "distancia_ruta_m": 967.7527228927446,
   "aristas": 17,
   "expandidos": 202
@@ -345,10 +345,10 @@
   "linea_recta_m": 689.8,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.025917019229382277,
+  "tiempo_ms": 0.1824999926611781,
   "distancia_ruta_m": 1152.6339753940456,
   "aristas": 19,
-  "expandidos": 31
+  "expandidos": 30
  },
  {
   "pareja": 4,
@@ -358,10 +358,10 @@
   "linea_recta_m": 689.8,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 0.06887500057928264,
+  "tiempo_ms": 0.5153329693712294,
   "distancia_ruta_m": 967.7527228927446,
   "aristas": 17,
-  "expandidos": 77
+  "expandidos": 76
  },
  {
   "pareja": 5,
@@ -371,10 +371,10 @@
   "linea_recta_m": 756.4,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 0.09200000204145908,
+  "tiempo_ms": 0.9244999964721501,
   "distancia_ruta_m": 1544.5506032823027,
   "aristas": 22,
-  "expandidos": 358
+  "expandidos": 357
  },
  {
   "pareja": 5,
@@ -384,10 +384,10 @@
   "linea_recta_m": 756.4,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 2.33424999169074,
-  "distancia_ruta_m": 340759.86860913463,
-  "aristas": 3174,
-  "expandidos": 5302
+  "tiempo_ms": 0.30700000934302807,
+  "distancia_ruta_m": 5758.724368622949,
+  "aristas": 83,
+  "expandidos": 163
  },
  {
   "pareja": 5,
@@ -397,10 +397,10 @@
   "linea_recta_m": 756.4,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 0.19970801076851785,
+  "tiempo_ms": 1.9815830164588988,
   "distancia_ruta_m": 1542.8311026833198,
   "aristas": 22,
-  "expandidos": 398
+  "expandidos": 397
  },
  {
   "pareja": 5,
@@ -410,10 +410,10 @@
   "linea_recta_m": 756.4,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 0.7602080004289746,
-  "distancia_ruta_m": 1544.9769331595382,
+  "tiempo_ms": 2.579708001576364,
+  "distancia_ruta_m": 1544.4840070837058,
   "aristas": 22,
-  "expandidos": 2455
+  "expandidos": 1667
  },
  {
   "pareja": 5,
@@ -423,7 +423,7 @@
   "linea_recta_m": 756.4,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 0.2094169904012233,
+  "tiempo_ms": 0.20708300871774554,
   "distancia_ruta_m": 1542.8311026833198,
   "aristas": 22,
   "expandidos": 336
@@ -436,10 +436,10 @@
   "linea_recta_m": 756.4,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.026083987904712558,
+  "tiempo_ms": 0.1295419642701745,
   "distancia_ruta_m": 1766.3823981534065,
   "aristas": 26,
-  "expandidos": 35
+  "expandidos": 34
  },
  {
   "pareja": 5,
@@ -449,10 +449,10 @@
   "linea_recta_m": 756.4,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 0.039207981899380684,
+  "tiempo_ms": 0.2262920024804771,
   "distancia_ruta_m": 1542.8311026833198,
   "aristas": 22,
-  "expandidos": 53
+  "expandidos": 52
  },
  {
   "pareja": 6,
@@ -462,10 +462,10 @@
   "linea_recta_m": 4339.1,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 1.019707997329533,
+  "tiempo_ms": 36.50862502399832,
   "distancia_ruta_m": 7644.639503177621,
   "aristas": 39,
-  "expandidos": 3851
+  "expandidos": 3850
  },
  {
   "pareja": 6,
@@ -475,10 +475,10 @@
   "linea_recta_m": 4339.1,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 9.722749993670732,
-  "distancia_ruta_m": 143135.68358109478,
-  "aristas": 1203,
-  "expandidos": 26542
+  "tiempo_ms": 1863.500917039346,
+  "distancia_ruta_m": 78151.7745485856,
+  "aristas": 710,
+  "expandidos": 25790
  },
  {
   "pareja": 6,
@@ -488,10 +488,10 @@
   "linea_recta_m": 4339.1,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 2.87987501360476,
+  "tiempo_ms": 77.42245902772993,
   "distancia_ruta_m": 5984.191877627779,
   "aristas": 56,
-  "expandidos": 5119
+  "expandidos": 5118
  },
  {
   "pareja": 6,
@@ -501,10 +501,10 @@
   "linea_recta_m": 4339.1,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 28.22141701471992,
-  "distancia_ruta_m": 7644.512063677347,
-  "aristas": 39,
-  "expandidos": 90395
+  "tiempo_ms": 202.30349997291341,
+  "distancia_ruta_m": 11014.455166055492,
+  "aristas": 77,
+  "expandidos": 96375
  },
  {
   "pareja": 6,
@@ -514,7 +514,7 @@
   "linea_recta_m": 4339.1,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 1.491290982812643,
+  "tiempo_ms": 7.201417000032961,
   "distancia_ruta_m": 5984.191877627779,
   "aristas": 56,
   "expandidos": 2281
@@ -527,10 +527,10 @@
   "linea_recta_m": 4339.1,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.08279201574623585,
+  "tiempo_ms": 1.7809589626267552,
   "distancia_ruta_m": 9145.320051245155,
   "aristas": 73,
-  "expandidos": 114
+  "expandidos": 113
  },
  {
   "pareja": 6,
@@ -540,10 +540,10 @@
   "linea_recta_m": 4339.1,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 0.18466601613909006,
+  "tiempo_ms": 4.227416007779539,
   "distancia_ruta_m": 5984.191877627779,
   "aristas": 56,
-  "expandidos": 279
+  "expandidos": 278
  },
  {
   "pareja": 7,
@@ -553,10 +553,10 @@
   "linea_recta_m": 3115.0,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 1.4507090090774,
+  "tiempo_ms": 102.25850000279024,
   "distancia_ruta_m": 5441.010924367593,
   "aristas": 49,
-  "expandidos": 5386
+  "expandidos": 5385
  },
  {
   "pareja": 7,
@@ -566,10 +566,10 @@
   "linea_recta_m": 3115.0,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 3.7446669884957373,
-  "distancia_ruta_m": 493865.9838395642,
-  "aristas": 4796,
-  "expandidos": 8580
+  "tiempo_ms": 1554.7218329738826,
+  "distancia_ruta_m": 101487.9898714803,
+  "aristas": 921,
+  "expandidos": 25564
  },
  {
   "pareja": 7,
@@ -579,10 +579,10 @@
   "linea_recta_m": 3115.0,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 2.7025000017601997,
+  "tiempo_ms": 54.41337497904897,
   "distancia_ruta_m": 5438.718293128388,
   "aristas": 65,
-  "expandidos": 4226
+  "expandidos": 4225
  },
  {
   "pareja": 7,
@@ -592,10 +592,10 @@
   "linea_recta_m": 3115.0,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 38.25212499941699,
-  "distancia_ruta_m": 5441.010924367593,
-  "aristas": 49,
-  "expandidos": 111466
+  "tiempo_ms": 103.00670901779085,
+  "distancia_ruta_m": 6620.832592438384,
+  "aristas": 68,
+  "expandidos": 62636
  },
  {
   "pareja": 7,
@@ -605,7 +605,7 @@
   "linea_recta_m": 3115.0,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 1.8315420020371675,
+  "tiempo_ms": 1.6399170272052288,
   "distancia_ruta_m": 5438.718293128388,
   "aristas": 65,
   "expandidos": 2538
@@ -618,10 +618,10 @@
   "linea_recta_m": 3115.0,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.07375000859610736,
+  "tiempo_ms": 0.45958400005474687,
   "distancia_ruta_m": 6360.523220379606,
   "aristas": 65,
-  "expandidos": 94
+  "expandidos": 93
  },
  {
   "pareja": 7,
@@ -631,10 +631,10 @@
   "linea_recta_m": 3115.0,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 0.45766698895022273,
+  "tiempo_ms": 4.8914579674601555,
   "distancia_ruta_m": 5438.718293128388,
   "aristas": 65,
-  "expandidos": 513
+  "expandidos": 512
  },
  {
   "pareja": 8,
@@ -644,10 +644,10 @@
   "linea_recta_m": 2239.8,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 0.775667023845017,
+  "tiempo_ms": 2.9783750069327652,
   "distancia_ruta_m": 2867.6369989480604,
   "aristas": 23,
-  "expandidos": 870
+  "expandidos": 869
  },
  {
   "pareja": 8,
@@ -657,10 +657,10 @@
   "linea_recta_m": 2239.8,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 9.283749997848645,
-  "distancia_ruta_m": 339480.74699694925,
-  "aristas": 3178,
-  "expandidos": 12150
+  "tiempo_ms": 0.8494170033372939,
+  "distancia_ruta_m": 15295.786068522713,
+  "aristas": 148,
+  "expandidos": 246
  },
  {
   "pareja": 8,
@@ -670,10 +670,10 @@
   "linea_recta_m": 2239.8,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 0.29791699489578605,
+  "tiempo_ms": 2.6737499865703285,
   "distancia_ruta_m": 2861.074261338114,
   "aristas": 25,
-  "expandidos": 510
+  "expandidos": 509
  },
  {
   "pareja": 8,
@@ -683,10 +683,10 @@
   "linea_recta_m": 2239.8,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 5.11975001427345,
-  "distancia_ruta_m": 2881.478947859257,
-  "aristas": 23,
-  "expandidos": 11798
+  "tiempo_ms": 13.47541599534452,
+  "distancia_ruta_m": 3175.825526481361,
+  "aristas": 28,
+  "expandidos": 7950
  },
  {
   "pareja": 8,
@@ -696,7 +696,7 @@
   "linea_recta_m": 2239.8,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 0.4244590236339718,
+  "tiempo_ms": 0.29095797799527645,
   "distancia_ruta_m": 2861.074261338114,
   "aristas": 25,
   "expandidos": 389
@@ -709,10 +709,10 @@
   "linea_recta_m": 2239.8,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.027708010748028755,
+  "tiempo_ms": 0.15308399451896548,
   "distancia_ruta_m": 2881.478947859257,
   "aristas": 23,
-  "expandidos": 25
+  "expandidos": 24
  },
  {
   "pareja": 8,
@@ -722,10 +722,10 @@
   "linea_recta_m": 2239.8,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 0.16579197836108506,
+  "tiempo_ms": 1.0179170058108866,
   "distancia_ruta_m": 2861.074261338114,
   "aristas": 25,
-  "expandidos": 128
+  "expandidos": 127
  },
  {
   "pareja": 9,
@@ -735,10 +735,10 @@
   "linea_recta_m": 3113.3,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 2.0965830190107226,
+  "tiempo_ms": 42.602207977324724,
   "distancia_ruta_m": 8003.472446779196,
   "aristas": 35,
-  "expandidos": 4658
+  "expandidos": 4657
  },
  {
   "pareja": 9,
@@ -748,10 +748,10 @@
   "linea_recta_m": 3113.3,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 0.8009580196812749,
-  "distancia_ruta_m": 132379.03309664395,
-  "aristas": 1089,
-  "expandidos": 1436
+  "tiempo_ms": 248.48366697551683,
+  "distancia_ruta_m": 268873.1427825222,
+  "aristas": 2532,
+  "expandidos": 6328
  },
  {
   "pareja": 9,
@@ -761,10 +761,10 @@
   "linea_recta_m": 3113.3,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 4.880708002019674,
+  "tiempo_ms": 65.11745799798518,
   "distancia_ruta_m": 5585.01376384525,
   "aristas": 65,
-  "expandidos": 5130
+  "expandidos": 5129
  },
  {
   "pareja": 9,
@@ -774,10 +774,10 @@
   "linea_recta_m": 3113.3,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 57.755749992793426,
-  "distancia_ruta_m": 8257.731414670941,
-  "aristas": 35,
-  "expandidos": 126061
+  "tiempo_ms": 82.87350001046434,
+  "distancia_ruta_m": 9270.994825048692,
+  "aristas": 56,
+  "expandidos": 48175
  },
  {
   "pareja": 9,
@@ -787,7 +787,7 @@
   "linea_recta_m": 3113.3,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 1.511124981334433,
+  "tiempo_ms": 1.2244160170666873,
   "distancia_ruta_m": 5585.01376384525,
   "aristas": 65,
   "expandidos": 1806
@@ -800,10 +800,10 @@
   "linea_recta_m": 3113.3,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.10516599286347628,
+  "tiempo_ms": 0.8133749943226576,
   "distancia_ruta_m": 6115.364261469178,
   "aristas": 82,
-  "expandidos": 133
+  "expandidos": 132
  },
  {
   "pareja": 9,
@@ -813,10 +813,10 @@
   "linea_recta_m": 3113.3,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 0.9788330062292516,
+  "tiempo_ms": 6.837583030574024,
   "distancia_ruta_m": 5585.01376384525,
   "aristas": 65,
-  "expandidos": 1083
+  "expandidos": 1082
  },
  {
   "pareja": 10,
@@ -826,10 +826,10 @@
   "linea_recta_m": 4429.9,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 3.5311249957885593,
+  "tiempo_ms": 68.7987920246087,
   "distancia_ruta_m": 6643.2879758062245,
   "aristas": 62,
-  "expandidos": 8084
+  "expandidos": 8083
  },
  {
   "pareja": 10,
@@ -839,10 +839,10 @@
   "linea_recta_m": 4429.9,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 12.297750014113262,
-  "distancia_ruta_m": 226582.78579843522,
-  "aristas": 1897,
-  "expandidos": 24082
+  "tiempo_ms": 1605.777541990392,
+  "distancia_ruta_m": 103095.02012729818,
+  "aristas": 725,
+  "expandidos": 25538
  },
  {
   "pareja": 10,
@@ -852,10 +852,10 @@
   "linea_recta_m": 4429.9,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 3.6145409976597875,
+  "tiempo_ms": 48.88175002997741,
   "distancia_ruta_m": 5310.855864511878,
   "aristas": 69,
-  "expandidos": 4278
+  "expandidos": 4277
  },
  {
   "pareja": 10,
@@ -865,10 +865,10 @@
   "linea_recta_m": 4429.9,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 426.79641701397486,
-  "distancia_ruta_m": 6554.959902444596,
-  "aristas": 62,
-  "expandidos": 1205484
+  "tiempo_ms": 377.5059579638764,
+  "distancia_ruta_m": 8134.6306114593635,
+  "aristas": 100,
+  "expandidos": 146277
  },
  {
   "pareja": 10,
@@ -878,7 +878,7 @@
   "linea_recta_m": 4429.9,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 1.2848750047851354,
+  "tiempo_ms": 1.3042500359006226,
   "distancia_ruta_m": 5310.855864511878,
   "aristas": 69,
   "expandidos": 1767
@@ -891,10 +891,10 @@
   "linea_recta_m": 4429.9,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.09183297515846789,
+  "tiempo_ms": 0.6701670354232192,
   "distancia_ruta_m": 5638.073908702131,
   "aristas": 74,
-  "expandidos": 93
+  "expandidos": 92
  },
  {
   "pareja": 10,
@@ -904,10 +904,10 @@
   "linea_recta_m": 4429.9,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 0.5067499878350645,
+  "tiempo_ms": 7.855208998080343,
   "distancia_ruta_m": 5310.855864511878,
   "aristas": 69,
-  "expandidos": 655
+  "expandidos": 654
  },
  {
   "pareja": 11,
@@ -917,10 +917,10 @@
   "linea_recta_m": 10044.2,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 3.58625000808388,
+  "tiempo_ms": 246.88287498429418,
   "distancia_ruta_m": 12108.574917997008,
   "aristas": 49,
-  "expandidos": 12180
+  "expandidos": 12179
  },
  {
   "pareja": 11,
@@ -930,10 +930,10 @@
   "linea_recta_m": 10044.2,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 0.45308301923796535,
-  "distancia_ruta_m": 87955.99756683617,
-  "aristas": 668,
-  "expandidos": 896
+  "tiempo_ms": 1162.533833005,
+  "distancia_ruta_m": 385565.00000589364,
+  "aristas": 3541,
+  "expandidos": 15973
  },
  {
   "pareja": 11,
@@ -943,10 +943,10 @@
   "linea_recta_m": 10044.2,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 17.432791006285697,
+  "tiempo_ms": 474.8627499793656,
   "distancia_ruta_m": 11891.629255529493,
   "aristas": 67,
-  "expandidos": 23090
+  "expandidos": 23089
  },
  {
   "pareja": 11,
@@ -956,10 +956,10 @@
   "linea_recta_m": 10044.2,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 245.2752499957569,
-  "distancia_ruta_m": 12068.68676053681,
-  "aristas": 49,
-  "expandidos": 710122
+  "tiempo_ms": 238.75408299500123,
+  "distancia_ruta_m": 13393.466815842059,
+  "aristas": 77,
+  "expandidos": 113775
  },
  {
   "pareja": 11,
@@ -969,7 +969,7 @@
   "linea_recta_m": 10044.2,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 11.04862499050796,
+  "tiempo_ms": 12.93745799921453,
   "distancia_ruta_m": 11891.629255529493,
   "aristas": 67,
   "expandidos": 11667
@@ -982,10 +982,10 @@
   "linea_recta_m": 10044.2,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.16887500532902777,
+  "tiempo_ms": 1.3243750436231494,
   "distancia_ruta_m": 15874.478087394895,
   "aristas": 111,
-  "expandidos": 201
+  "expandidos": 200
  },
  {
   "pareja": 11,
@@ -995,10 +995,10 @@
   "linea_recta_m": 10044.2,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 1.5062500024214387,
+  "tiempo_ms": 23.733875015750527,
   "distancia_ruta_m": 11891.629255529493,
   "aristas": 67,
-  "expandidos": 1699
+  "expandidos": 1698
  },
  {
   "pareja": 12,
@@ -1008,10 +1008,10 @@
   "linea_recta_m": 6544.5,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 4.173958004685119,
+  "tiempo_ms": 165.85141699761152,
   "distancia_ruta_m": 13734.709837895374,
   "aristas": 59,
-  "expandidos": 10838
+  "expandidos": 10837
  },
  {
   "pareja": 12,
@@ -1021,10 +1021,10 @@
   "linea_recta_m": 6544.5,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 2.702708006836474,
-  "distancia_ruta_m": 321549.19827394275,
-  "aristas": 2932,
-  "expandidos": 4871
+  "tiempo_ms": 1125.577291008085,
+  "distancia_ruta_m": 345212.05823087436,
+  "aristas": 3273,
+  "expandidos": 16909
  },
  {
   "pareja": 12,
@@ -1034,10 +1034,10 @@
   "linea_recta_m": 6544.5,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 12.072957993950695,
+  "tiempo_ms": 316.58141600200906,
   "distancia_ruta_m": 9561.564343075941,
   "aristas": 85,
-  "expandidos": 16450
+  "expandidos": 16449
  },
  {
   "pareja": 12,
@@ -1047,10 +1047,10 @@
   "linea_recta_m": 6544.5,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 417.73083299631253,
-  "distancia_ruta_m": 10789.508233629023,
-  "aristas": 59,
-  "expandidos": 1242335
+  "tiempo_ms": 759.0304170153104,
+  "distancia_ruta_m": 15667.009846946983,
+  "aristas": 145,
+  "expandidos": 257459
  },
  {
   "pareja": 12,
@@ -1060,7 +1060,7 @@
   "linea_recta_m": 6544.5,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 4.469542007427663,
+  "tiempo_ms": 4.020749998744577,
   "distancia_ruta_m": 9561.564343075941,
   "aristas": 85,
   "expandidos": 5713
@@ -1073,10 +1073,10 @@
   "linea_recta_m": 6544.5,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.359041994670406,
+  "tiempo_ms": 4.2885420261882246,
   "distancia_ruta_m": 15547.44490295573,
   "aristas": 156,
-  "expandidos": 518
+  "expandidos": 517
  },
  {
   "pareja": 12,
@@ -1086,10 +1086,10 @@
   "linea_recta_m": 6544.5,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 2.9020840011071414,
+  "tiempo_ms": 54.898499976843596,
   "distancia_ruta_m": 9561.564343075941,
   "aristas": 85,
-  "expandidos": 3825
+  "expandidos": 3824
  },
  {
   "pareja": 13,
@@ -1099,10 +1099,10 @@
   "linea_recta_m": 10671.1,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 7.749749987851828,
+  "tiempo_ms": 249.64645801810548,
   "distancia_ruta_m": 16440.274195288668,
   "aristas": 88,
-  "expandidos": 20666
+  "expandidos": 20665
  },
  {
   "pareja": 13,
@@ -1112,10 +1112,10 @@
   "linea_recta_m": 10671.1,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 7.859416014980525,
-  "distancia_ruta_m": 321180.4599024445,
-  "aristas": 3057,
-  "expandidos": 9856
+  "tiempo_ms": 115.95512501662597,
+  "distancia_ruta_m": 173408.2682442869,
+  "aristas": 1741,
+  "expandidos": 4232
  },
  {
   "pareja": 13,
@@ -1125,10 +1125,10 @@
   "linea_recta_m": 10671.1,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 11.471000005258247,
+  "tiempo_ms": 164.3217500532046,
   "distancia_ruta_m": 13886.441056199581,
   "aristas": 109,
-  "expandidos": 14026
+  "expandidos": 14025
  },
  {
   "pareja": 13,
@@ -1138,10 +1138,10 @@
   "linea_recta_m": 10671.1,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 3705.7187919854186,
-  "distancia_ruta_m": 17564.79273621207,
-  "aristas": 88,
-  "expandidos": 10667831
+  "tiempo_ms": 1347.387042012997,
+  "distancia_ruta_m": 20004.81633883279,
+  "aristas": 145,
+  "expandidos": 382602
  },
  {
   "pareja": 13,
@@ -1151,7 +1151,7 @@
   "linea_recta_m": 10671.1,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 8.83512498694472,
+  "tiempo_ms": 11.96379098109901,
   "distancia_ruta_m": 13886.441056199581,
   "aristas": 109,
   "expandidos": 11806
@@ -1164,10 +1164,10 @@
   "linea_recta_m": 10671.1,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.15395900118164718,
+  "tiempo_ms": 1.7159580020233989,
   "distancia_ruta_m": 15878.284215906742,
   "aristas": 137,
-  "expandidos": 159
+  "expandidos": 158
  },
  {
   "pareja": 13,
@@ -1177,10 +1177,10 @@
   "linea_recta_m": 10671.1,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 4.838209017179906,
+  "tiempo_ms": 160.688542004209,
   "distancia_ruta_m": 13886.441056199581,
   "aristas": 109,
-  "expandidos": 6235
+  "expandidos": 6234
  },
  {
   "pareja": 14,
@@ -1190,10 +1190,10 @@
   "linea_recta_m": 7879.2,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 4.201041010674089,
+  "tiempo_ms": 182.5652500265278,
   "distancia_ruta_m": 14525.620739761547,
   "aristas": 75,
-  "expandidos": 15872
+  "expandidos": 15871
  },
  {
   "pareja": 14,
@@ -1203,10 +1203,10 @@
   "linea_recta_m": 7879.2,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 8.861084003001451,
-  "distancia_ruta_m": 340553.662099886,
-  "aristas": 3428,
-  "expandidos": 24631
+  "tiempo_ms": 653.3831669948995,
+  "distancia_ruta_m": 328792.3369088798,
+  "aristas": 3185,
+  "expandidos": 10563
  },
  {
   "pareja": 14,
@@ -1216,10 +1216,10 @@
   "linea_recta_m": 7879.2,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 6.924165994860232,
+  "tiempo_ms": 174.02899998705834,
   "distancia_ruta_m": 10013.432594156977,
   "aristas": 89,
-  "expandidos": 12512
+  "expandidos": 12511
  },
  {
   "pareja": 14,
@@ -1229,10 +1229,10 @@
   "linea_recta_m": 7879.2,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 1749.5929159922525,
-  "distancia_ruta_m": 15712.074292263034,
-  "aristas": 75,
-  "expandidos": 5716837
+  "tiempo_ms": 2238.37687500054,
+  "distancia_ruta_m": 21771.158116736915,
+  "aristas": 202,
+  "expandidos": 566031
  },
  {
   "pareja": 14,
@@ -1242,7 +1242,7 @@
   "linea_recta_m": 7879.2,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 7.443042006343603,
+  "tiempo_ms": 8.843957970384508,
   "distancia_ruta_m": 10013.432594156977,
   "aristas": 89,
   "expandidos": 10307
@@ -1255,10 +1255,10 @@
   "linea_recta_m": 7879.2,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.11954200454056263,
+  "tiempo_ms": 0.9608330437913537,
   "distancia_ruta_m": 12269.478214158833,
   "aristas": 107,
-  "expandidos": 135
+  "expandidos": 134
  },
  {
   "pareja": 14,
@@ -1268,10 +1268,10 @@
   "linea_recta_m": 7879.2,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 1.377959008095786,
+  "tiempo_ms": 26.864040992222726,
   "distancia_ruta_m": 10013.432594156977,
   "aristas": 89,
-  "expandidos": 1927
+  "expandidos": 1926
  },
  {
   "pareja": 15,
@@ -1281,10 +1281,10 @@
   "linea_recta_m": 8678.6,
   "algoritmo": "BFS",
   "estado": "ok",
-  "tiempo_ms": 4.572916019242257,
+  "tiempo_ms": 406.48804197553545,
   "distancia_ruta_m": 13200.189900028725,
   "aristas": 70,
-  "expandidos": 16647
+  "expandidos": 16646
  },
  {
   "pareja": 15,
@@ -1294,10 +1294,10 @@
   "linea_recta_m": 8678.6,
   "algoritmo": "DFS",
   "estado": "ok",
-  "tiempo_ms": 0.47991599421948195,
-  "distancia_ruta_m": 79202.27462632586,
-  "aristas": 640,
-  "expandidos": 1143
+  "tiempo_ms": 1202.0605420111679,
+  "distancia_ruta_m": 385959.175307522,
+  "aristas": 3569,
+  "expandidos": 15923
  },
  {
   "pareja": 15,
@@ -1307,10 +1307,10 @@
   "linea_recta_m": 8678.6,
   "algoritmo": "UCS",
   "estado": "ok",
-  "tiempo_ms": 13.154041022062302,
+  "tiempo_ms": 546.9560000346974,
   "distancia_ruta_m": 12168.349718867248,
   "aristas": 84,
-  "expandidos": 21011
+  "expandidos": 21010
  },
  {
   "pareja": 15,
@@ -1320,10 +1320,10 @@
   "linea_recta_m": 8678.6,
   "algoritmo": "IDDFS",
   "estado": "ok",
-  "tiempo_ms": 477.0824589941185,
-  "distancia_ruta_m": 13200.189900028725,
-  "aristas": 70,
-  "expandidos": 1504749
+  "tiempo_ms": 1102.2499169921502,
+  "distancia_ruta_m": 23764.488678804675,
+  "aristas": 142,
+  "expandidos": 394450
  },
  {
   "pareja": 15,
@@ -1333,7 +1333,7 @@
   "linea_recta_m": 8678.6,
   "algoritmo": "Bidireccional",
   "estado": "ok",
-  "tiempo_ms": 4.815291002159938,
+  "tiempo_ms": 6.686584034468979,
   "distancia_ruta_m": 12168.349718867248,
   "aristas": 84,
   "expandidos": 6991
@@ -1346,10 +1346,10 @@
   "linea_recta_m": 8678.6,
   "algoritmo": "Primero el mejor",
   "estado": "ok",
-  "tiempo_ms": 0.10766700142994523,
+  "tiempo_ms": 0.8920829859562218,
   "distancia_ruta_m": 13174.480330639728,
   "aristas": 81,
-  "expandidos": 145
+  "expandidos": 144
  },
  {
   "pareja": 15,
@@ -1359,9 +1359,9 @@
   "linea_recta_m": 8678.6,
   "algoritmo": "A*",
   "estado": "ok",
-  "tiempo_ms": 0.5149159987922758,
+  "tiempo_ms": 7.713500002864748,
   "distancia_ruta_m": 12168.349718867248,
   "aristas": 84,
-  "expandidos": 718
+  "expandidos": 717
  }
 ]
