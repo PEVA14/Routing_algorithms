@@ -72,10 +72,34 @@ def voronoi():
     return jsonify(VORONOI)
 
 
+MAX_PUNTOS_EXPLORACION = 5000   # para la animación se manda a lo más esta cantidad de puntos
+
+
+def _muestra(n, maximo=MAX_PUNTOS_EXPLORACION):
+    """Índices repartidos parejo (conservando el orden) para quedarse con `maximo` de `n` elementos."""
+    if n <= maximo:
+        return range(n)
+    paso = n / maximo
+    return [int(i * paso) for i in range(maximo)]
+
+
+def _exploracion(r):
+    """Orden en que el algoritmo expandió los vértices, como [lat, lon] (muestreado)."""
+    explorados = r.get("explorados") or []
+    indices = _muestra(len(explorados))
+    puntos = []
+    for i in indices:
+        lat, lon = conv.xy_a_latlon(*g.xy[explorados[i]])
+        puntos.append([round(lat, 5), round(lon, 5)])
+    lados = [r["lados"][i] for i in indices] if "lados" in r else None
+    return puntos, lados
+
+
 def _ejecutar(algoritmo, o, d):
     r = resolver(g, algoritmo, o, d, LIMITE_S)
     salida = dict(algoritmo=algoritmo, estado=r["estado"], tiempo_ms=r["tiempo_s"] * 1000,
                   expandidos=r["expandidos"])
+    salida["exploracion"], salida["lados"] = _exploracion(r)
     if r["ruta"]:
         salida.update(distancia_m=r["costo"], tiempo_viaje_s=g.tiempo_ruta(r["ruta"]),
                       aristas=len(r["ruta"]) - 1, ruta=a_latlon(r["ruta"]))
@@ -99,10 +123,14 @@ def emergencia():
     lat, lon = request.get_json()["punto"]
     r = servicio.atender(lat, lon)
     h = servicio.hospitales[r["hospital"]]
+    # Segundos acumulados de viaje al llegar a cada vértice (para animar la ambulancia)
+    acumulado = [0.0]
+    for u, v in zip(r["ruta"], r["ruta"][1:]):
+        acumulado.append(acumulado[-1] + g.tiempos[(u, v)])
     return jsonify(region=r["hospital"], hospital=h["nombre"], hospital_latlon=[h["lat"], h["lon"]],
                    origen_latlon=conv.xy_a_latlon(*g.xy[r["origen"]]), dist_origen_m=r["dist_origen_m"],
                    distancia_m=r["distancia_m"], tiempo_viaje_s=r["tiempo_viaje_s"],
-                   t_total_ms=r["t_total_ms"], ruta=a_latlon(r["ruta"]))
+                   t_total_ms=r["t_total_ms"], ruta=a_latlon(r["ruta"]), tiempos_s=acumulado)
 
 
 if __name__ == "__main__":

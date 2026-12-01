@@ -108,9 +108,11 @@ class ProblemaRuta(SearchProblem):
         self.meta = meta
         self.reloj = reloj
         self.expandidos = 0       # SimpleAI llama a actions() una vez por vértice expandido
+        self.orden = []           # vértices en el orden en que se expandieron (para animarlo)
 
     def actions(self, state):
         self.expandidos += 1
+        self.orden.append(state)
         self.reloj.tic()
         return self.g.sucesores[state]          # [(vecino, metros), ...]
 
@@ -139,7 +141,9 @@ def _con_simpleai(funcion_simpleai):
         # daría vueltas infinitas en las manzanas (el mapa tiene muchos ciclos).
         nodo = funcion_simpleai(problema, graph_search=True)
         ruta = [estado for _, estado in nodo.path()] if nodo else None
-        return _resultado(g, ruta, problema.expandidos)
+        r = _resultado(g, ruta, problema.expandidos)
+        r["explorados"] = problema.orden
+        return r
 
     algoritmo.__name__ = funcion_simpleai.__name__
     return algoritmo
@@ -170,6 +174,7 @@ def bidireccional(g, inicio, meta, limite=None):
     vecinos = [g.sucesores, g.predecesores]
     mejor, punto_union = math.inf, None
     expandidos = 0
+    orden, lados = [], []        # orden de expansión y de qué lado salió cada vértice
     while fronteras[0] and fronteras[1]:
         if fronteras[0][0][0] + fronteras[1][0][0] >= mejor:
             break
@@ -179,6 +184,8 @@ def bidireccional(g, inicio, meta, limite=None):
             continue
         cerrados[lado].add(u)
         expandidos += 1
+        orden.append(u)
+        lados.append(lado)
         reloj.tic()
         otro = 1 - lado
         for v, w in vecinos[lado][u]:
@@ -190,11 +197,14 @@ def bidireccional(g, inicio, meta, limite=None):
             if v in dist[otro] and nd + dist[otro][v] < mejor:
                 mejor, punto_union = nd + dist[otro][v], v
     if punto_union is None:
-        return _resultado(g, None, expandidos)
-    ida = _reconstruir(padres[0], punto_union)
-    vuelta = _reconstruir(padres[1], punto_union)   # punto_union ... meta (al revés)
-    vuelta.reverse()
-    return _resultado(g, ida + vuelta[1:], expandidos)
+        r = _resultado(g, None, expandidos)
+    else:
+        ida = _reconstruir(padres[0], punto_union)
+        vuelta = _reconstruir(padres[1], punto_union)   # punto_union ... meta (al revés)
+        vuelta.reverse()
+        r = _resultado(g, ida + vuelta[1:], expandidos)
+    r["explorados"], r["lados"] = orden, lados
+    return r
 
 
 ALGORITMOS = {

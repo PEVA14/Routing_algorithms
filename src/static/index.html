@@ -157,6 +157,32 @@
 
   .oculto { display:none !important; }
 
+  /* animación de la exploración */
+  .leaflet-exploracion-pane canvas { position:absolute; top:0; left:0; pointer-events:none; }
+  .btn.chico { padding:8px 12px; font-size:12.5px; margin-top:12px; width:100%; }
+  .vivo { font-variant-numeric:tabular-nums; }
+
+  /* ambulancia */
+  .mk-amb { width:36px; height:36px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:20px;
+            box-shadow:0 0 0 3px #ff3b4e, 0 6px 16px #0e111666; }
+  .mk-amb span { display:inline-block; transition:transform .2s; }
+  .mk-amb.derecha span { transform:scaleX(-1); }
+  .mk-hosp.llego { animation:llegada .9s ease-out 3; }
+  @keyframes llegada { 50% { box-shadow:0 0 0 14px #ff3b4e00, 0 4px 14px #0e111655; transform:scale(1.15); } }
+  .viaje { margin-top:14px; background:var(--ink-3); border-radius:12px; padding:12px; }
+  .viaje-cab { display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; color:var(--muted); }
+  .viaje-cab b { font:600 18px var(--mono); color:var(--text); }
+  .barra-viaje { height:6px; border-radius:3px; background:var(--line); margin-top:9px; overflow:hidden; }
+  .barra-viaje i { display:block; height:100%; width:0; background:linear-gradient(90deg, #ff3b4e, #ffb020); border-radius:3px; }
+  .viaje.llego .viaje-cab span { color:var(--verde); }
+
+  /* carrera */
+  .tarjeta .cabeza .lugar { font:700 11px var(--mono); padding:2px 7px; border-radius:6px; background:var(--c); color:#fff; visibility:hidden; }
+  .tarjeta .cabeza .lugar.si { visibility:visible; animation:entra .3s ease-out; }
+  .tarjeta .cabeza .final { visibility:hidden; }
+  .tarjeta .cabeza .final.si { visibility:visible; }
+  .tarjeta.gano { box-shadow:0 0 0 2px var(--c); }
+
   /* marcadores */
   .mk { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font:700 12px var(--mono); color:#fff;
         border:3px solid #fff; box-shadow:0 3px 10px #0e111655; }
@@ -331,9 +357,9 @@ async function api(url, body) {
 function encajar(bounds) {
   mapa.invalidateSize();
   const movil = innerWidth <= 760;
-  mapa.fitBounds(bounds, movil
+  mapa.fitBounds(bounds, Object.assign({animate: false}, movil
     ? {paddingTopLeft: [24, 24], paddingBottomRight: [24, innerHeight * 0.56 + 24]}
-    : {paddingTopLeft: [470, 50], paddingBottomRight: [70, 50]});
+    : {paddingTopLeft: [470, 50], paddingBottomRight: [70, 50]}));
 }
 
 async function iniciar() {
@@ -388,8 +414,8 @@ function cambiarModo(m) {
   const chk = document.getElementById('chkVoronoi');
   chk.checked = (m === 'emerg'); toggleVoronoi();
   cerrarCuadricula();
-  if (m === 'emerg') { capaRutas.clearLayers(); quitarMarcadores(); comp = null; document.getElementById('resRuta').classList.add('oculto'); }
-  else { capaEmerg.clearLayers(); document.getElementById('resEmerg').classList.add('oculto'); }
+  if (m === 'emerg') { quitarExploracion(); capaRutas.clearLayers(); quitarMarcadores(); comp = null; document.getElementById('resRuta').classList.add('oculto'); }
+  else { detener('ambulancia'); capaEmerg.clearLayers(); document.getElementById('resEmerg').classList.add('oculto'); }
   estado(m === 'emerg' ? 'Modo emergencias · clic en el mapa' : 'Modo planeador');
 }
 document.getElementById('tabRutas').onclick = () => cambiarModo('rutas');
@@ -425,7 +451,7 @@ function ponerDestino(latlng) {
 mapa.on('click', e => {
   if (modo === 'emerg') return emergencia(e.latlng);
   if (origen && destino) {                 // ya había ruta: empezar una nueva
-    capaRutas.clearLayers(); quitarMarcadores(); selO.value = ''; selD.value = ''; comp = null;
+    quitarExploracion(); capaRutas.clearLayers(); quitarMarcadores(); selO.value = ''; selD.value = ''; comp = null;
   }
   if (!origen) { ponerOrigen(e.latlng); selO.value = ''; estado('Origen fijado · ahora el destino'); }
   else { ponerDestino(e.latlng); selD.value = ''; }
@@ -457,7 +483,7 @@ document.getElementById('btnInvertir').onclick = () => {
 document.getElementById('btnRuta').onclick = () => calcular(false);
 document.getElementById('btnComparar').onclick = () => calcular(true);
 document.getElementById('btnLimpiar').onclick = () => {
-  capaRutas.clearLayers(); quitarMarcadores(); selO.value = ''; selD.value = ''; comp = null; cerrarCuadricula();
+  quitarExploracion(); capaRutas.clearLayers(); quitarMarcadores(); selO.value = ''; selD.value = ''; comp = null; cerrarCuadricula();
   marcarVacio();
   document.getElementById('resRuta').classList.add('oculto');
   estado('Listo');
@@ -472,7 +498,8 @@ async function calcular(comparar = false) {
   const r = await api('/api/ruta', {origen:[o.lat, o.lng], destino:[d.lat, d.lng], algoritmo, comparar});
   botones.forEach(b => b.disabled = false);
   cerrarCuadricula();
-  capaRutas.clearLayers();
+  quitarExploracion();
+  capaRutas.clearLayers(); rutaPrincipal = null;
   comp = null;
   L.polyline([[o.lat, o.lng], r.origen.latlon], {color:'#19c37d', dashArray:'3 6', weight:2}).addTo(capaRutas);
   L.polyline([[d.lat, d.lng], r.destino.latlon], {color:'#ff3b4e', dashArray:'3 6', weight:2}).addTo(capaRutas);
@@ -480,11 +507,6 @@ async function calcular(comparar = false) {
   caja.classList.remove('oculto');
   if (!comparar) {
     const x = r.resultados[0];
-    if (x.ruta) {
-      const linea = lineaResaltada(x.ruta, COLOR_RUTA, capaRutas);
-      linea.bindTooltip(`${x.algoritmo} · ${fmtDist(x.distancia_m)}`, {sticky: true});
-      encajar(linea.getBounds());
-    }
     caja.innerHTML = `<div class="res" style="--c:${COLOR_RUTA}">
       <div class="res-cab"><i></i>Ruta · ${x.algoritmo}</div>` + (x.ruta ? `
       <div class="grande">
@@ -493,11 +515,18 @@ async function calcular(comparar = false) {
       </div>
       <div class="metricas">
         <div><span>Tiempo del algoritmo</span><b>${fmtMs(x.tiempo_ms)}</b></div>
-        <div><span>Vértices expandidos</span><b>${x.expandidos.toLocaleString()}</b></div>
+        <div><span>Vértices expandidos</span><b id="contExpl" class="vivo">${x.expandidos.toLocaleString()}</b></div>
         <div><span>Calles recorridas</span><b>${x.aristas}</b></div>
         <div><span>Árbol KD (2 puntos)</span><b>${fmtMs(r.t_kd_ms)}</b></div>
-      </div>` : `<b>${x.estado}</b>`) + `</div>`;
-    estado(`Ruta calculada en ${fmtMs(x.tiempo_ms)}`);
+      </div>
+      <button class="btn chico" id="btnRepetirExpl">▶ Ver cómo exploró ${x.algoritmo}</button>` : `<b>${x.estado}</b>`) + `</div>`;
+    if (x.ruta) {
+      const b = L.latLngBounds(x.ruta);
+      if (x.exploracion && x.exploracion.length && x.algoritmo !== 'DFS') b.extend(L.latLngBounds(x.exploracion));
+      encajar(b);
+      document.getElementById('btnRepetirExpl').onclick = () => reproducirExploracion(x);
+      reproducirExploracion(x);
+    }
   } else {
     mostrarComparacion(r, [o.lat, o.lng], [d.lat, d.lng]);
     estado('Comparación lista · pasa el mouse por la tabla');
@@ -507,8 +536,112 @@ async function calcular(comparar = false) {
 
 // Línea con borde blanco debajo para que resalte sobre cualquier fondo
 function lineaResaltada(puntos, color, capa, grosor = 6) {
-  L.polyline(puntos, {color: '#ffffff', weight: grosor + 5, opacity: 0.95}).addTo(capa);
-  return L.polyline(puntos, {color, weight: grosor, opacity: 1}).addTo(capa);
+  const borde = L.polyline(puntos, {color: '#ffffff', weight: grosor + 5, opacity: 0.95}).addTo(capa);
+  const linea = L.polyline(puntos, {color, weight: grosor, opacity: 1}).addTo(capa);
+  linea.borde = borde;
+  return linea;
+}
+function quitarLinea(linea, capa) { if (linea) { capa.removeLayer(linea.borde); capa.removeLayer(linea); } }
+
+// ===================================================== animaciones
+// Cada animación tiene una "clave"; empezar otra con la misma clave cancela la anterior.
+const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const turnos = {principal: 0, carrera: 0, ambulancia: 0};
+function animar(clave, duracionMs, cadaCuadro, alTerminar) {
+  const yo = ++turnos[clave];
+  if (reducirMovimiento) { cadaCuadro(1, duracionMs); if (alTerminar) alTerminar(); return; }
+  const t0 = performance.now();
+  const paso = ahora => {
+    if (turnos[clave] !== yo) return;                 // la cancelaron
+    const ms = Math.min(duracionMs, ahora - t0);
+    cadaCuadro(ms / duracionMs, ms);
+    if (ms < duracionMs) requestAnimationFrame(paso); else if (alTerminar) alTerminar();
+  };
+  requestAnimationFrame(paso);
+}
+const detener = clave => { turnos[clave]++; };
+
+// Mezcla dos colores hex (t = 0 → a, t = 1 → b)
+function mezclar(a, b, t) {
+  const n = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [n(a), n(b)];
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
+// Dibuja los vértices expandidos (en orden) como puntitos sobre un canvas.
+// El canvas vive en un "pane" propio debajo de las rutas y encima del mapa base.
+class CapaExploracion {
+  constructor(map, puntos, color, lados = null) {
+    this.map = map; this.puntos = puntos; this.lados = lados; this.n = 0;
+    this.colores = [color, mezclar(color, '#ffffff', 0.5)];   // bidireccional: ida / vuelta
+    const pane = map.getPane('exploracion') || map.createPane('exploracion');
+    pane.style.zIndex = 350;
+    this.canvas = L.DomUtil.create('canvas', '', pane);
+    this.ctx = this.canvas.getContext('2d');
+    this.alMover = () => { this.proyectar(); this.dibujar(); };
+    this.alZoom = () => { this.canvas.style.visibility = 'hidden'; };
+    map.on('moveend zoomend resize viewreset', this.alMover);
+    map.on('zoomstart', this.alZoom);
+    this.proyectar();
+  }
+  proyectar() {
+    const t = this.map.getSize(), r = devicePixelRatio || 1;
+    this.canvas.width = t.x * r; this.canvas.height = t.y * r;
+    this.canvas.style.width = t.x + 'px'; this.canvas.style.height = t.y + 'px';
+    this.canvas.style.visibility = '';
+    L.DomUtil.setPosition(this.canvas, this.map.containerPointToLayerPoint([0, 0]));
+    this.ctx.setTransform(r, 0, 0, r, 0, 0);
+    this.xs = new Float32Array(this.puntos.length); this.ys = new Float32Array(this.puntos.length);
+    this.puntos.forEach((p, i) => {
+      const q = this.map.latLngToContainerPoint(p); this.xs[i] = q.x; this.ys[i] = q.y;
+    });
+  }
+  mostrar(n) { this.n = Math.min(n, this.puntos.length); this.dibujar(); }
+  dibujar() {
+    const {ctx, xs, ys, n, lados} = this, t = this.map.getSize();
+    ctx.clearRect(0, 0, t.x, t.y);
+    const cabeza = Math.max(0, n - 40);              // los últimos 40 se dibujan más grandes
+    for (const lado of lados ? [0, 1] : [0]) {
+      ctx.fillStyle = this.colores[lado];
+      ctx.globalAlpha = 0.5;
+      for (let i = 0; i < cabeza; i++) if (!lados || lados[i] === lado) ctx.fillRect(xs[i] - 1.5, ys[i] - 1.5, 3, 3);
+      ctx.globalAlpha = 1;
+      for (let i = cabeza; i < n; i++) if (!lados || lados[i] === lado) {
+        ctx.beginPath(); ctx.arc(xs[i], ys[i], 3.2, 0, 7); ctx.fill();
+      }
+    }
+  }
+  quitar() {
+    this.map.off('moveend zoomend resize viewreset', this.alMover);
+    this.map.off('zoomstart', this.alZoom);
+    this.canvas.remove();
+  }
+}
+
+// --------------------------------------- exploración de una sola ruta (mapa principal)
+let exploracionPrincipal = null, rutaPrincipal = null;
+function quitarExploracion() {
+  detener('principal');
+  if (exploracionPrincipal) { exploracionPrincipal.quitar(); exploracionPrincipal = null; }
+}
+function reproducirExploracion(x) {
+  quitarExploracion();
+  quitarLinea(rutaPrincipal, capaRutas); rutaPrincipal = null;
+  const dibujarRuta = () => {
+    if (!x.ruta) return;
+    rutaPrincipal = lineaResaltada(x.ruta, COLOR_RUTA, capaRutas);
+    rutaPrincipal.bindTooltip(`${x.algoritmo} · ${fmtDist(x.distancia_m)}`, {sticky: true});
+    estado(`Ruta calculada en ${fmtMs(x.tiempo_ms)} · ${x.expandidos.toLocaleString()} vértices explorados`);
+  };
+  const pts = x.exploracion || [];
+  if (!pts.length) return dibujarRuta();
+  exploracionPrincipal = new CapaExploracion(mapa, pts, colorAlg[x.algoritmo], x.lados);
+  const contador = document.getElementById('contExpl');
+  estado(`${x.algoritmo} explorando…`, true);
+  animar('principal', Math.min(3800, 1000 + pts.length * 0.7), p => {
+    exploracionPrincipal.mostrar(Math.round(p * pts.length));
+    if (contador) contador.textContent = Math.round(p * x.expandidos).toLocaleString();
+  }, dibujarRuta);
 }
 
 // ===================================================== comparación de algoritmos
@@ -613,7 +746,7 @@ function pintarTabla() {
     </ul>
     <div class="acciones" style="margin-top:14px;grid-template-columns:1fr 1fr">
       <button class="btn" id="btnTodas">Mostrar todas</button>
-      <button class="btn primario" id="btnCuadricula">Ver en cuadrícula</button>
+      <button class="btn primario" id="btnCuadricula">▶ Carrera de algoritmos</button>
     </div></div>`;
 
   caja.querySelectorAll('.fila-alg[data-alg]').forEach(fila => {
@@ -639,8 +772,11 @@ function pintarTabla() {
   document.getElementById('btnCuadricula').onclick = abrirCuadricula;
 }
 
-// ------------------------------------------- vista en cuadrícula (un mapa por algoritmo)
+// ------------------------------------------- carrera de algoritmos (un mapa por algoritmo)
+// Cada mini-mapa anima los vértices que su algoritmo expandió, en orden. Todos avanzan a la
+// MISMA velocidad (vértices por segundo), así que gana el que menos trabajo necesitó.
 let minimapas = [];
+const SEG_REFERENCIA = 5;        // UCS tarda 5 s en terminar; los demás, en proporción
 function abrirCuadricula() {
   const grid = document.getElementById('cuadricula');
   cerrarCuadricula();
@@ -649,36 +785,73 @@ function abrirCuadricula() {
   const comun = L.latLngBounds([comp.o, comp.d]);
   comp.r.resultados.forEach(x => x.ruta && x.algoritmo !== 'DFS' && comun.extend(L.latLngBounds(x.ruta)));
 
-  comp.r.resultados.forEach(x => {
+  const ucs = comp.r.resultados.find(x => x.algoritmo === 'UCS');
+  const referencia = (ucs && ucs.expandidos) || Math.max(...comp.r.resultados.map(x => x.expandidos || 1));
+  const velocidad = referencia / (SEG_REFERENCIA * 1000);                 // vértices por milisegundo
+
+  const corredores = comp.r.resultados.map(x => {
     const tarjeta = document.createElement('div');
     tarjeta.className = 'tarjeta';
     tarjeta.style.setProperty('--c', colorAlg[x.algoritmo]);
     const optima = x.ruta && x.distancia_m - comp.optimo < 0.5;
     const extra = !x.ruta ? x.estado : optima ? 'óptima' : '+' + (100*(x.distancia_m/comp.optimo - 1)).toFixed(0) + '%';
     tarjeta.innerHTML = `<div class="cabeza">
-        <b>${x.algoritmo}<em class="${optima ? 'optima' : ''}">${extra}</em></b>
-        <span>${x.ruta ? fmtDist(x.distancia_m) : ''} · ${fmtMs(x.tiempo_ms)}</span>
-        <span>${x.expandidos ? x.expandidos.toLocaleString() + ' expandidos' : ''}</span>
+        <b>${x.algoritmo}<em class="lugar"></em></b>
+        <span><span class="vivo">0</span> expandidos</span>
+        <span class="final">${x.ruta ? fmtDist(x.distancia_m) : ''} · <span class="${optima ? 'optima' : 'peor'}">${extra}</span></span>
       </div><div class="minimapa"></div>`;
     grid.appendChild(tarjeta);
     const m = L.map(tarjeta.querySelector('.minimapa'), {zoomControl: false, attributionControl: false, zoomSnap: 0.25});
     L.tileLayer(TILES, {maxZoom: 19}).addTo(m);
-    if (x.ruta) lineaResaltada(x.ruta, colorAlg[x.algoritmo], m, 4);
-    L.circleMarker(comp.o, {radius: 6, color: '#fff', weight: 2, fillColor: '#19c37d', fillOpacity: 1}).addTo(m);
-    L.circleMarker(comp.d, {radius: 6, color: '#fff', weight: 2, fillColor: '#ff3b4e', fillOpacity: 1}).addTo(m);
-    m.fitBounds(x.algoritmo === 'DFS' && x.ruta ? L.latLngBounds(x.ruta) : comun, {padding: [8, 8]});
+    L.circleMarker(comp.o, {radius: 6, color: '#fff', weight: 2, fillColor: '#19c37d', fillOpacity: 1, pane: 'markerPane'}).addTo(m);
+    L.circleMarker(comp.d, {radius: 6, color: '#fff', weight: 2, fillColor: '#ff3b4e', fillOpacity: 1, pane: 'markerPane'}).addTo(m);
+    m.fitBounds(x.algoritmo === 'DFS' && x.ruta ? L.latLngBounds(x.ruta) : comun, {padding: [8, 8], animate: false});
     minimapas.push(m);
+    const total = x.expandidos || 0;
+    return {x, m, tarjeta, total, terminado: false,
+            duracion: Math.max(600, Math.min(16000, total / velocidad)),
+            capa: new CapaExploracion(m, x.exploracion || [], colorAlg[x.algoritmo], x.lados),
+            vivo: tarjeta.querySelector('.vivo')};
   });
+
   const info = document.createElement('div');
   info.className = 'tarjeta info';
-  info.innerHTML = `<div><b>Una por una</b>
+  info.innerHTML = `<div><b>Carrera de algoritmos</b>
     <div class="leyenda"><span><i style="background:#19c37d"></i>Origen</span><span><i style="background:#ff3b4e"></i>Destino</span></div>
-    Todos los mapas tienen la misma escala, excepto DFS (su ruta es demasiado larga). Puedes hacer zoom en cada uno.</div>
-    <button class="btn primario" id="btnCerrarCuadricula">Volver al mapa</button>`;
+    Cada punto es un vértice expandido. Misma velocidad para todos: gana el que <b>menos vértices</b> necesitó.</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <button class="btn" id="btnRepetirCarrera">↻ Repetir carrera</button>
+      <button class="btn primario" id="btnCerrarCuadricula">Volver al mapa</button>
+    </div>`;
   grid.appendChild(info);
   document.getElementById('btnCerrarCuadricula').onclick = cerrarCuadricula;
+  document.getElementById('btnRepetirCarrera').onclick = abrirCuadricula;
+
+  let lugar = 0;
+  const maxDur = Math.max(...corredores.map(c => c.duracion));
+  estado('Carrera en curso…', true);
+  animar('carrera', maxDur, (p, ms) => {
+    const llegan = [];
+    corredores.forEach(c => {
+      if (c.terminado) return;
+      const q = Math.min(1, ms / c.duracion);
+      c.capa.mostrar(Math.round(q * c.capa.puntos.length));
+      c.vivo.textContent = Math.round(q * c.total).toLocaleString();
+      if (q >= 1) llegan.push(c);
+    });
+    llegan.sort((a, b) => a.duracion - b.duracion).forEach(c => {
+      c.terminado = true;
+      lugar += 1;
+      if (c.x.ruta) lineaResaltada(c.x.ruta, colorAlg[c.x.algoritmo], c.m, 4);
+      const badge = c.tarjeta.querySelector('.lugar');
+      badge.textContent = `${lugar}º`; badge.classList.add('si');
+      c.tarjeta.querySelector('.final').classList.add('si');
+      if (lugar === 1) c.tarjeta.classList.add('gano');
+    });
+  }, () => estado('Carrera terminada · el lugar es por vértices expandidos'));
 }
 function cerrarCuadricula() {
+  detener('carrera');
   minimapas.forEach(m => m.remove());
   minimapas = [];
   const grid = document.getElementById('cuadricula');
@@ -687,15 +860,19 @@ function cerrarCuadricula() {
 }
 
 // -------------------------------------------------------- emergencias
+const iconoAmbulancia = L.divIcon({className: '', iconSize: [36, 36], iconAnchor: [18, 18],
+  html: '<div class="mk-amb"><span>🚑</span></div>'});
+
 async function emergencia(latlng) {
   estado('Buscando hospital…', true);
+  detener('ambulancia');
   const r = await api('/api/emergencia', {punto:[latlng.lat, latlng.lng]});
   capaEmerg.clearLayers();
   capaVoronoi.eachLayer(l => l.setStyle(estiloRegion(l.feature, l.feature.properties.id === r.region)));
   L.marker(latlng, {icon: iconoEmerg}).bindTooltip('Emergencia').addTo(capaEmerg);
   L.polyline([latlng, r.origen_latlon], {color:'#ffb020', dashArray:'3 6', weight:2}).addTo(capaEmerg);
   const linea = lineaResaltada(r.ruta, COLOR_RUTA, capaEmerg);
-  L.marker(r.hospital_latlon, {icon: iconoHospActivo, zIndexOffset: 1000}).bindTooltip(r.hospital).addTo(capaEmerg);
+  const hospital = L.marker(r.hospital_latlon, {icon: iconoHospActivo, zIndexOffset: 1000}).bindTooltip(r.hospital).addTo(capaEmerg);
   encajar(linea.getBounds().extend(latlng));
   const caja = document.getElementById('resEmerg');
   caja.classList.remove('oculto');
@@ -710,8 +887,53 @@ async function emergencia(latlng) {
       <div><span>Al vértice más cercano</span><b>${fmtDist(r.dist_origen_m)}</b></div>
       <div><span>Tiempo de cálculo</span><b>${fmtMs(r.t_total_ms)}</b></div>
     </div>
+    <div class="viaje" id="viaje">
+      <div class="viaje-cab"><span id="ambEstado">🚑 Ambulancia en camino</span><b id="ambFalta">${fmtMin(r.tiempo_viaje_s)}</b></div>
+      <div class="barra-viaje"><i id="ambBarra"></i></div>
+      <button class="btn chico" id="btnRepetirAmb">↻ Repetir trayecto</button>
+    </div>
     <div class="pasos"><span>1 · Voronoi</span><span>2 · Árbol KD</span><span>3 · A*</span></div></div>`;
   estado(`Hospital encontrado en ${fmtMs(r.t_total_ms)}`);
+  const viajar = () => animarAmbulancia(r, hospital);
+  document.getElementById('btnRepetirAmb').onclick = viajar;
+  viajar();
+}
+
+// Mueve la ambulancia por la ruta usando los tiempos de recorrido reales de cada calle
+// (en avance rápido: 1 minuto real ≈ 1.5 segundos en pantalla).
+let ambulancia = null, recorrido = null;
+function animarAmbulancia(r, hospital) {
+  const ruta = r.ruta, tiempos = r.tiempos_s, total = tiempos[tiempos.length - 1];
+  if (ambulancia) capaEmerg.removeLayer(ambulancia);
+  if (recorrido) capaEmerg.removeLayer(recorrido);
+  recorrido = L.polyline([ruta[0]], {color: '#ff3b4e', weight: 6, opacity: 1, lineCap: 'round'}).addTo(capaEmerg);
+  ambulancia = L.marker(ruta[0], {icon: iconoAmbulancia, zIndexOffset: 2000, interactive: false}).addTo(capaEmerg);
+  const viaje = document.getElementById('viaje'), falta = document.getElementById('ambFalta');
+  const barra = document.getElementById('ambBarra'), txt = document.getElementById('ambEstado');
+  viaje.classList.remove('llego'); txt.textContent = '🚑 Ambulancia en camino';
+  const elHosp = hospital.getElement() && hospital.getElement().querySelector('.mk-hosp');
+  if (elHosp) elHosp.classList.remove('llego');
+  let i = 0;
+  animar('ambulancia', Math.max(3500, Math.min(10000, total / 60 * 1500)), p => {
+    const t = p * total;
+    while (i < tiempos.length - 2 && tiempos[i + 1] < t) i++;          // tramo actual
+    const tramo = tiempos[i + 1] - tiempos[i] || 1;
+    const f = Math.max(0, Math.min(1, (t - tiempos[i]) / tramo));
+    const a = ruta[i], b = ruta[i + 1] || a;
+    const pos = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    ambulancia.setLatLng(pos);
+    const el = ambulancia.getElement();
+    if (el) el.firstChild.classList.toggle('derecha', b[1] > a[1]);   // voltear el ícono según la dirección
+    recorrido.setLatLngs(ruta.slice(0, i + 1).concat([pos]));
+    falta.textContent = fmtMin(total - t);
+    barra.style.width = (p * 100) + '%';
+  }, () => {
+    viaje.classList.add('llego');
+    txt.textContent = '✓ Llegó al hospital';
+    falta.textContent = fmtMin(total);
+    if (elHosp) elHosp.classList.add('llego');
+    setTimeout(() => { if (ambulancia) { capaEmerg.removeLayer(ambulancia); ambulancia = null; } }, 400);
+  });
 }
 
 iniciar();
