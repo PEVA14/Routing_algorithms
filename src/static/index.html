@@ -4,165 +4,383 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rutas GDL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-polylineoffset@1.1.1/leaflet.polylineoffset.js"></script>
 <style>
-  :root { --azul:#1f4fd1; --rojo:#d62728; --verde:#1a9850; --gris:#5f6368; --borde:#e3e3e3; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color:#202124; display:flex; height:100vh; }
-  #panel { width: 440px; flex-shrink:0; padding: 18px; overflow-y:auto; border-right:1px solid var(--borde); background:#fafafa; }
-  #zonaMapa { flex:1; position:relative; height:100vh; }
-  #mapa { position:absolute; inset:0; }
-  #cuadricula { position:absolute; inset:0; z-index:1000; background:#eef1f6; padding:10px;
-                display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(2, 1fr); gap:10px; }
-  #cuadricula.oculto { display:none; }
-  .tarjeta { background:#fff; border-radius:10px; overflow:hidden; display:flex; flex-direction:column;
-             box-shadow:0 1px 4px #0002; min-height:0; }
-  .tarjeta .cabeza { padding:7px 10px; font-size:12px; display:flex; flex-direction:column; gap:1px; color:var(--gris); }
-  .tarjeta .cabeza b { font-size:15px; color:#202124; }
-  .tarjeta .minimapa { flex:1; min-height:0; }
-  .tarjeta.info { padding:14px; font-size:13px; color:var(--gris); justify-content:center; }
-  .tarjeta.info b { font-size:16px; color:#202124; }
-  .linea-muestra { display:inline-block; width:18px; height:5px; border-radius:3px; margin-right:6px; vertical-align:middle; }
-  .optima { color:#00a650; font-weight:700; }
-  td input { width:auto; margin:0; }
-  h1 { font-size:20px; margin:0 0 4px; }
-  .sub { color:var(--gris); font-size:13px; margin-bottom:14px; }
-  .tabs { display:flex; gap:6px; margin-bottom:14px; }
-  .tab { flex:1; padding:9px; border:1px solid var(--borde); background:#fff; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px; }
-  .tab.activo { background:var(--azul); color:#fff; border-color:var(--azul); }
-  .tab.activo.emerg { background:var(--rojo); border-color:var(--rojo); }
-  .caja { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:12px; margin-bottom:12px; font-size:14px; }
-  .caja h3 { margin:0 0 8px; font-size:14px; }
-  label { font-size:13px; color:var(--gris); display:block; margin:8px 0 4px; }
-  select, button { font-size:14px; padding:8px; border-radius:8px; border:1px solid #ccc; width:100%; }
-  button.primario { background:var(--azul); color:#fff; border:none; cursor:pointer; font-weight:600; margin-top:8px; }
-  button.secundario { background:#fff; cursor:pointer; margin-top:6px; }
-  button:disabled { opacity:.5; cursor:wait; }
-  .fila { display:flex; justify-content:space-between; padding:3px 0; }
-  .fila b { font-variant-numeric: tabular-nums; }
-  table { width:100%; border-collapse:collapse; font-size:12px; }
-  th, td { white-space:nowrap; padding:4px 3px; text-align:right; border-bottom:1px solid #eee; font-variant-numeric: tabular-nums; }
-  th:first-child, td:first-child { text-align:left; }
-  tr.click { cursor:pointer; } tr.click:hover { background:#f0f4ff; }
-  tr.sel { background:#e3ebff; }
-  .ayuda { font-size:13px; color:var(--gris); line-height:1.4; }
-  .punto { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
-  .chk { display:flex; align-items:center; gap:6px; font-size:13px; margin-top:8px; }
-  .chk input { width:auto; }
-  .oculto { display:none; }
+  :root {
+    --ink:#0e1116; --ink-2:#161a21; --ink-3:#1f242d; --line:#2a303b; --line-2:#363d4a;
+    --text:#eceff4; --muted:#8a93a4; --dim:#5d6575;
+    --azul:#3d7bff; --rojo:#ff3b4e; --verde:#19c37d; --ambar:#ffb020;
+    --acento:var(--azul);
+    --sans:'Space Grotesk', system-ui, sans-serif; --mono:'JetBrains Mono', ui-monospace, monospace;
+  }
+  body.emerg { --acento:var(--rojo); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#e9ebee; color:var(--text); font-family:var(--sans); }
+  #mapa { position:fixed; inset:0; }
+  .leaflet-container { background:#e9ebee; font-family:var(--sans); }
   .leaflet-interactive:focus { outline:none; }
+  .leaflet-tile-pane { filter:grayscale(.9) contrast(.95) brightness(1.02); }
+  .leaflet-control-zoom { border:none !important; box-shadow:0 4px 18px #0e111633 !important; border-radius:12px !important; overflow:hidden; }
+  .leaflet-control-zoom a { background:var(--ink) !important; color:var(--text) !important; border-color:var(--line) !important; width:36px !important; height:36px !important; line-height:36px !important; }
+  .leaflet-control-zoom a:hover { background:var(--ink-3) !important; }
+  .leaflet-tooltip { background:var(--ink); color:var(--text); border:1px solid var(--line); border-radius:8px; font:500 12px var(--sans); padding:6px 9px; box-shadow:0 6px 20px #0004; }
+  .leaflet-tooltip:before { display:none; }
+  .leaflet-control-attribution { font-size:10px; background:#ffffffb0 !important; }
+
+  /* ---------------------------------------------------------------- panel */
+  #panel { position:fixed; z-index:1001; top:16px; left:16px; bottom:16px; width:420px; display:flex; flex-direction:column;
+           background:rgba(14,17,22,.96); backdrop-filter:blur(12px); border:1px solid var(--line); border-radius:20px;
+           box-shadow:0 20px 60px #0e111640, 0 2px 8px #0e111630; overflow:hidden; }
+  .cuerpo { flex:1; overflow-y:auto; padding:0 20px 20px; scrollbar-width:thin; scrollbar-color:var(--line-2) transparent; }
+
+  .marca { display:flex; align-items:center; gap:12px; padding:20px 20px 16px; }
+  .logo { width:40px; height:40px; border-radius:12px; background:var(--ink-3); border:1px solid var(--line); display:grid; place-items:center; flex-shrink:0; }
+  .logo svg { width:24px; height:24px; }
+  .titulo { font-size:19px; font-weight:700; letter-spacing:-.01em; }
+  .coords { font:500 11px var(--mono); color:var(--muted); margin-top:2px; letter-spacing:.02em; }
+
+  .modos { position:relative; display:grid; grid-template-columns:1fr 1fr; background:var(--ink-2); border:1px solid var(--line);
+           border-radius:12px; padding:4px; margin:0 20px 18px; }
+  .modos .indicador { position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px); border-radius:9px;
+                      background:var(--acento); transition:transform .28s cubic-bezier(.3,.7,.2,1), background .28s; }
+  body.emerg .modos .indicador { transform:translateX(100%); }
+  .modo { position:relative; z-index:1; background:none; border:none; color:var(--muted); font:600 13.5px var(--sans);
+          padding:9px 6px; cursor:pointer; border-radius:9px; display:flex; gap:7px; align-items:center; justify-content:center; transition:color .2s; }
+  .modo.activo { color:#fff; }
+  .modo svg { width:15px; height:15px; }
+
+  .seccion { margin-bottom:18px; }
+  .etiqueta { font:600 10.5px var(--mono); text-transform:uppercase; letter-spacing:.12em; color:var(--dim); margin:0 0 8px; display:flex; justify-content:space-between; align-items:center; }
+
+  /* origen / destino */
+  .trayecto { position:relative; background:var(--ink-2); border:1px solid var(--line); border-radius:14px; }
+  .trayecto::before { content:''; position:absolute; left:23px; top:30px; bottom:30px; border-left:2px dotted var(--line-2); }
+  .parada { display:flex; align-items:center; gap:10px; padding:8px 44px 8px 12px; }
+  .parada + .parada { border-top:1px solid var(--line); }
+  .pin { width:24px; height:24px; border-radius:50%; flex-shrink:0; display:grid; place-items:center; font:700 11px var(--mono); color:#0e1116; position:relative; z-index:1; }
+  .pin.a { background:var(--verde); } .pin.b { background:var(--rojo); color:#fff; }
+  .parada select { flex:1; }
+  #btnInvertir { position:absolute; right:10px; top:50%; transform:translateY(-50%); width:28px; height:28px; border-radius:8px;
+                 background:var(--ink-3); border:1px solid var(--line); color:var(--muted); cursor:pointer; display:grid; place-items:center; padding:0; }
+  #btnInvertir:hover { color:var(--text); border-color:var(--line-2); }
+  #btnInvertir svg { width:14px; height:14px; }
+  select { appearance:none; -webkit-appearance:none; width:100%; background:transparent; border:none; color:var(--text);
+           font:500 14px var(--sans); padding:6px 22px 6px 0; cursor:pointer; outline:none;
+           background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238a93a4' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+           background-repeat:no-repeat; background-position:right 4px center; text-overflow:ellipsis; }
+  select:invalid, select.vacio { color:var(--muted); }
+  select option { background:var(--ink-2); color:var(--text); }
+
+  /* algoritmos */
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { display:flex; align-items:center; gap:7px; padding:7px 11px; border-radius:999px; border:1px solid var(--line);
+          background:var(--ink-2); color:var(--muted); font:500 12.5px var(--sans); cursor:pointer; transition:all .15s; }
+  .chip:hover { color:var(--text); border-color:var(--line-2); }
+  .chip i { width:8px; height:8px; border-radius:50%; background:var(--c); }
+  .chip.sel { color:var(--text); border-color:var(--c); background:color-mix(in srgb, var(--c) 16%, var(--ink-2)); }
+  .chip small { font:600 9px var(--mono); color:var(--ambar); letter-spacing:.06em; text-transform:uppercase; }
+
+  /* botones */
+  .acciones { display:grid; grid-template-columns:1fr auto; gap:8px; }
+  button { font-family:var(--sans); }
+  .btn { border:1px solid var(--line); background:var(--ink-2); color:var(--text); border-radius:12px; padding:11px 14px;
+         font:600 13.5px var(--sans); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:all .15s; }
+  .btn:hover { border-color:var(--line-2); background:var(--ink-3); }
+  .btn.primario { background:var(--acento); border-color:var(--acento); color:#fff; }
+  .btn.primario:hover { filter:brightness(1.1); }
+  .btn.ancho { grid-column:1 / -1; }
+  .btn svg { width:15px; height:15px; }
+  .btn:disabled { opacity:.45; cursor:wait; }
+
+  /* resultados */
+  .res { background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:16px; animation:entra .35s ease-out; }
+  @keyframes entra { from { opacity:0; transform:translateY(6px); } }
+  .res-cab { display:flex; align-items:center; gap:8px; font:600 12px var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:12px; }
+  .res-cab i { width:10px; height:10px; border-radius:3px; background:var(--c); }
+  .grande { display:flex; align-items:baseline; gap:18px; margin-bottom:14px; }
+  .grande div { display:flex; flex-direction:column; }
+  .grande b { font:600 30px var(--mono); letter-spacing:-.03em; line-height:1.05; }
+  .grande b small { font-size:15px; color:var(--muted); margin-left:3px; font-weight:500; }
+  .grande span { font-size:11.5px; color:var(--muted); margin-top:3px; }
+  .metricas { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .metricas div { background:var(--ink-2); padding:10px 12px; display:flex; flex-direction:column; gap:2px; }
+  .metricas span { font-size:11px; color:var(--muted); }
+  .metricas b { font:600 14px var(--mono); }
+
+  /* tabla de comparación */
+  .tabla { display:flex; flex-direction:column; }
+  .fila-alg { display:grid; grid-template-columns:16px minmax(0,1fr) 68px 60px 46px; align-items:center; gap:8px;
+              padding:9px 8px; border-radius:10px; cursor:pointer; font-size:12.5px; transition:background .12s; }
+  .fila-alg.cab { cursor:default; font:600 9.5px var(--mono); color:var(--dim); text-transform:uppercase; letter-spacing:.08em; padding-top:0; }
+  .fila-alg:not(.cab):hover, .fila-alg.sel { background:var(--ink-3); }
+  .fila-alg .num { font:500 12px var(--mono); text-align:right; }
+  .fila-alg .nombre { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fila-alg .nombre small { display:block; font:400 10.5px var(--mono); color:var(--muted); margin-top:1px; }
+  .sw { width:16px; height:16px; border-radius:5px; border:2px solid var(--c); background:var(--c); cursor:pointer; padding:0; }
+  .sw.off { background:transparent; opacity:.6; }
+  .sw:disabled { opacity:.25; cursor:not-allowed; }
+  .barra { height:3px; border-radius:2px; background:var(--line); margin-top:5px; overflow:hidden; }
+  .barra i { display:block; height:100%; background:var(--c); border-radius:2px; }
+  .optima { color:var(--verde); font-weight:600; }
+  .peor { color:var(--ambar); }
+  .notas { margin:12px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .notas li { font-size:12px; color:var(--muted); line-height:1.45; padding-left:14px; position:relative; }
+  .notas li::before { content:''; position:absolute; left:2px; top:7px; width:5px; height:5px; border-radius:50%; background:var(--line-2); }
+  .notas b { color:var(--text); font-weight:600; }
+
+  /* emergencias */
+  .aviso { display:flex; gap:12px; background:color-mix(in srgb, var(--rojo) 10%, var(--ink-2)); border:1px solid color-mix(in srgb, var(--rojo) 35%, var(--line));
+           border-radius:14px; padding:14px; font-size:13px; line-height:1.5; color:#d7dbe3; }
+  .aviso svg { width:22px; height:22px; flex-shrink:0; color:var(--rojo); margin-top:1px; }
+  .hospital-nombre { font-size:19px; font-weight:700; line-height:1.25; margin:-4px 0 14px; letter-spacing:-.01em; }
+  .pasos { display:flex; gap:6px; margin-top:14px; flex-wrap:wrap; }
+  .pasos span { font:500 10.5px var(--mono); color:var(--muted); background:var(--ink-3); border-radius:6px; padding:4px 7px; }
+
+  /* pie */
+  .pie { border-top:1px solid var(--line); padding:12px 20px; display:flex; flex-direction:column; gap:10px; background:var(--ink); }
+  .capas { display:flex; gap:18px; }
+  .switch { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); cursor:pointer; user-select:none; }
+  .switch input { display:none; }
+  .switch span { width:30px; height:18px; border-radius:999px; background:var(--line); position:relative; transition:background .2s; }
+  .switch span::after { content:''; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:transform .2s; }
+  .switch input:checked + span { background:var(--acento); }
+  .switch input:checked + span::after { transform:translateX(12px); }
+  .estado { display:flex; align-items:center; gap:8px; font:500 11px var(--mono); color:var(--dim); }
+  .estado i { width:6px; height:6px; border-radius:50%; background:var(--verde); box-shadow:0 0 0 3px #19c37d26; }
+  .estado.ocupado i { background:var(--ambar); box-shadow:0 0 0 3px #ffb02026; animation:late 1s infinite; }
+  @keyframes late { 50% { opacity:.3; } }
+
+  .oculto { display:none !important; }
+
+  /* marcadores */
+  .mk { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font:700 12px var(--mono); color:#fff;
+        border:3px solid #fff; box-shadow:0 3px 10px #0e111655; }
+  .mk-hosp { width:20px; height:20px; border-radius:6px; background:#fff; display:grid; place-items:center; box-shadow:0 2px 6px #0e111640; border:1px solid #e3e5e9; }
+  .mk-hosp svg { width:12px; height:12px; }
+  .mk-hosp.activo { width:30px; height:30px; border-radius:9px; background:var(--rojo); border-color:var(--rojo); box-shadow:0 0 0 6px #ff3b4e33, 0 4px 14px #0e111655; }
+  .mk-hosp.activo svg { width:16px; height:16px; }
+  .mk-emerg { width:18px; height:18px; border-radius:50%; background:var(--ambar); border:3px solid #fff; box-shadow:0 0 0 0 #ffb020aa; animation:onda 1.6s infinite; }
+  @keyframes onda { to { box-shadow:0 0 0 18px #ffb02000; } }
+
+  /* --------------------------------------------------------- cuadrícula */
+  #cuadricula { position:fixed; z-index:1000; top:16px; right:16px; bottom:16px; left:452px; background:var(--ink); border-radius:20px;
+                border:1px solid var(--line); padding:12px; display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(2, 1fr); gap:12px;
+                box-shadow:0 20px 60px #0e111640; }
+  .tarjeta { background:var(--ink-2); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; min-height:0; }
+  .tarjeta .cabeza { padding:10px 12px; display:flex; flex-direction:column; gap:3px; border-top:3px solid var(--c); }
+  .tarjeta .cabeza b { font-size:14px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .tarjeta .cabeza b em { font:600 10px var(--mono); font-style:normal; padding:2px 6px; border-radius:5px; background:var(--ink-3); color:var(--muted); }
+  .tarjeta .cabeza b em.optima { background:#19c37d22; color:var(--verde); }
+  .tarjeta .cabeza span { font:500 11px var(--mono); color:var(--muted); }
+  .tarjeta .minimapa { flex:1; min-height:0; }
+  .tarjeta.info { padding:18px; justify-content:space-between; font-size:12.5px; color:var(--muted); line-height:1.5; }
+  .tarjeta.info b { font-size:16px; color:var(--text); }
+  .leyenda { display:flex; flex-direction:column; gap:6px; margin:10px 0; }
+  .leyenda span { display:flex; align-items:center; gap:8px; }
+  .leyenda i { width:10px; height:10px; border-radius:50%; }
+
+  @media (max-width:760px) {
+    #panel { top:auto; left:8px; right:8px; bottom:8px; width:auto; max-height:56vh; border-radius:18px; }
+    .marca { padding:14px 16px 10px; } .modos { margin:0 16px 14px; } .cuerpo { padding:0 16px 16px; } .pie { padding:10px 16px; }
+    #cuadricula { inset:8px 8px auto 8px; bottom:calc(56vh + 16px); grid-template-columns:1fr 1fr; grid-template-rows:none; grid-auto-rows:200px; overflow-y:auto; }
+  }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
-<div id="panel">
-  <h1>Rutas Guadalajara / Zapopan</h1>
-  <div class="sub">Mapa de OpenStreetMap alrededor del Tec Campus GDL</div>
+<div id="mapa"></div>
+<div id="cuadricula" class="oculto"></div>
 
-  <div class="tabs">
-    <button class="tab activo" id="tabRutas">Planeador de rutas</button>
-    <button class="tab emerg" id="tabEmerg">Emergencias</button>
-  </div>
-
-  <!-- ===================== PLANEADOR ===================== -->
-  <div id="modoRutas">
-    <div class="caja ayuda">
-      <span class="punto" style="background:var(--verde)"></span>1er clic: <b>origen</b><br>
-      <span class="punto" style="background:var(--rojo)"></span>2º clic: <b>destino</b><br>
-      Puedes arrastrar los marcadores o elegir un lugar de la lista.
+<aside id="panel">
+  <header class="marca">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+        <path d="M5 18 L10 9 L15 14 L19 6" stroke="#3d7bff"/>
+        <circle cx="5" cy="18" r="2.4" fill="#19c37d" stroke="none"/><circle cx="19" cy="6" r="2.4" fill="#ff3b4e" stroke="none"/>
+        <circle cx="10" cy="9" r="1.5" fill="#eceff4" stroke="none"/><circle cx="15" cy="14" r="1.5" fill="#eceff4" stroke="none"/>
+      </svg>
     </div>
-    <div class="caja">
-      <label>Origen</label>
-      <select id="selOrigen"><option value="">— clic en el mapa o elige —</option></select>
-      <label>Destino</label>
-      <select id="selDestino"><option value="">— clic en el mapa o elige —</option></select>
-      <label>Algoritmo de búsqueda</label>
-      <select id="selAlg"></select>
-      <button class="primario" id="btnRuta">Calcular ruta</button>
-      <button class="secundario" id="btnComparar">Comparar los 7 algoritmos</button>
-      <button class="secundario" id="btnLimpiar">Limpiar</button>
+    <div>
+      <div class="titulo">Rutas GDL</div>
+      <div class="coords" id="coords">20.733° N · 103.454° O</div>
     </div>
-    <div class="caja oculto" id="resRuta"></div>
+  </header>
+
+  <nav class="modos">
+    <div class="indicador"></div>
+    <button class="modo activo" id="tabRutas">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="3.5" cy="12.5" r="1.8"/><circle cx="12.5" cy="3.5" r="1.8"/><path d="M5 12.5h4.5a2.5 2.5 0 0 0 0-5h-3a2.5 2.5 0 0 1 0-5H11"/></svg>
+      Planeador
+    </button>
+    <button class="modo" id="tabEmerg">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+      Emergencias
+    </button>
+  </nav>
+
+  <div class="cuerpo">
+    <!-- ===================== PLANEADOR ===================== -->
+    <div id="modoRutas">
+      <div class="seccion">
+        <div class="etiqueta">Trayecto <span style="text-transform:none;letter-spacing:0">clic en el mapa o elige</span></div>
+        <div class="trayecto">
+          <div class="parada"><span class="pin a">A</span>
+            <select id="selOrigen" class="vacio"><option value="">Origen</option></select></div>
+          <div class="parada"><span class="pin b">B</span>
+            <select id="selDestino" class="vacio"><option value="">Destino</option></select></div>
+          <button id="btnInvertir" title="Invertir origen y destino">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2v12M2 11l3 3 3-3M11 14V2M8 5l3-3 3 3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="seccion">
+        <div class="etiqueta">Algoritmo de búsqueda</div>
+        <div class="chips" id="chipsAlg"></div>
+      </div>
+
+      <div class="seccion acciones">
+        <button class="btn primario ancho" id="btnRuta">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          Calcular ruta
+        </button>
+        <button class="btn" id="btnComparar">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+          Comparar los 7
+        </button>
+        <button class="btn" id="btnLimpiar" title="Limpiar">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+
+      <div id="resRuta" class="oculto"></div>
+    </div>
+
+    <!-- ===================== EMERGENCIAS ===================== -->
+    <div id="modoEmerg" class="oculto">
+      <div class="seccion aviso">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/></svg>
+        <div>Haz clic donde ocurre la emergencia. Se identifica su <b>región de Voronoi</b>
+          y se traza con <b>A*</b> la ruta al hospital que le corresponde.</div>
+      </div>
+      <div id="resEmerg" class="oculto"></div>
+    </div>
   </div>
 
-  <!-- ===================== EMERGENCIAS ===================== -->
-  <div id="modoEmerg" class="oculto">
-    <div class="caja ayuda">
-      Haz clic en cualquier punto del mapa (la ubicación de la emergencia). Se identifica su
-      <b>región de Voronoi</b> y se traza la ruta (A*) al hospital que le corresponde.
+  <footer class="pie">
+    <div class="capas">
+      <label class="switch"><input type="checkbox" id="chkVoronoi"><span></span>Regiones de Voronoi</label>
+      <label class="switch"><input type="checkbox" id="chkHosp" checked><span></span>Hospitales</label>
     </div>
-    <div class="caja oculto" id="resEmerg"></div>
-  </div>
-
-  <div class="caja">
-    <div class="chk"><input type="checkbox" id="chkVoronoi"><label for="chkVoronoi" style="margin:0">Mostrar regiones de Voronoi</label></div>
-    <div class="chk"><input type="checkbox" id="chkHosp" checked><label for="chkHosp" style="margin:0">Mostrar hospitales</label></div>
-  </div>
-  <div class="ayuda" id="estado"></div>
-</div>
-<div id="zonaMapa"><div id="mapa"></div><div id="cuadricula" class="oculto"></div></div>
+    <div class="estado" id="estadoCaja"><i></i><span id="estado">Cargando mapa…</span></div>
+  </footer>
+</aside>
 
 <script>
-const mapa = L.map('mapa').setView([20.7337, -103.454], 12);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19, attribution: '&copy; OpenStreetMap'
-}).addTo(mapa);
-
-// Si cambia el tamaño de la ventana/panel, Leaflet necesita recalcular el tamaño del mapa
+// Mapa base de OpenStreetMap; con CSS se le quita el color para que las rutas resalten
+const TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+const ATRIB = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const mapa = L.map('mapa', {zoomControl: false}).setView([20.7337, -103.454], 12);
+L.control.zoom({position: 'topright'}).addTo(mapa);
+L.tileLayer(TILES, {maxZoom: 19, attribution: ATRIB}).addTo(mapa);
 new ResizeObserver(() => mapa.invalidateSize()).observe(document.getElementById('mapa'));
-const COLORES = ['#e41a1c','#377eb8','#4daf4a','#984ea3','#ff7f00','#a65628','#f781bf','#17becf','#bcbd22','#666666'];
-// Colores de las rutas (BFS, DFS, UCS, IDDFS, Bidireccional, Primero el mejor, A*)
+
+// Colores de las regiones de Voronoi y de las rutas (BFS, DFS, UCS, IDDFS, Bidireccional, Primero el mejor, A*)
+const COLORES = ['#3d7bff','#19c37d','#ff8a3d','#a35bff','#ff3b8d','#00b8c4','#c9a400','#7a8599','#ff5a36','#4c9e3f'];
 const COLORES_ALG = ['#e8112d','#8c8c8c','#00a650','#9b30ff','#ff8c00','#8b5a2b','#0b5cff'];
-const COLOR_RUTA = '#0b5cff';   // azul fuerte, se ve bien sobre el mapa
+const COLOR_RUTA = '#0b5cff';
+const DESCRIPCION = {
+  'BFS': 'menos calles', 'DFS': 'cualquier ruta', 'UCS': 'Dijkstra', 'IDDFS': 'profundización',
+  'Bidireccional': 'dos frentes', 'Primero el mejor': 'voraz', 'A*': 'g + h',
+};
 const colorAlg = {};
-let modo = 'rutas', origen = null, destino = null, capaRutas = L.layerGroup().addTo(mapa);
+let modo = 'rutas', origen = null, destino = null, algoritmo = null, capaRutas = L.layerGroup().addTo(mapa);
 let capaVoronoi = null, capaHosp = L.layerGroup().addTo(mapa), capaEmerg = L.layerGroup().addTo(mapa);
 let lugares = [];
 
-const icono = c => L.divIcon({className:'', iconSize:[18,18], iconAnchor:[9,9],
-  html:`<div style="width:18px;height:18px;border-radius:50%;background:${c};border:3px solid #fff;box-shadow:0 0 4px #0006"></div>`});
-const iconoHosp = L.divIcon({className:'', iconSize:[18,18], iconAnchor:[9,9],
-  html:'<div style="width:18px;height:18px;border-radius:4px;background:#d62728;color:#fff;font:bold 15px/18px sans-serif;text-align:center;border:1px solid #fff">+</div>'});
+const icono = (c, letra = '') => L.divIcon({className: '', iconSize: [28, 28], iconAnchor: [14, 14],
+  html: `<div class="mk" style="background:${c}">${letra}</div>`});
+const CRUZ = '<svg viewBox="0 0 12 12"><path d="M4.5 1h3v3.5H11v3H7.5V11h-3V7.5H1v-3h3.5z" fill="currentColor"/></svg>';
+const iconoHosp = L.divIcon({className: '', iconSize: [20, 20], iconAnchor: [10, 10],
+  html: `<div class="mk-hosp" style="color:#ff3b4e">${CRUZ}</div>`});
+const iconoHospActivo = L.divIcon({className: '', iconSize: [30, 30], iconAnchor: [15, 15],
+  html: `<div class="mk-hosp activo" style="color:#fff">${CRUZ}</div>`});
+const iconoEmerg = L.divIcon({className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="mk-emerg"></div>'});
 
 const fmtDist = m => m >= 1000 ? (m/1000).toFixed(2) + ' km' : Math.round(m) + ' m';
 const fmtMin = s => (s/60).toFixed(1) + ' min';
 const fmtMs = ms => ms < 1 ? ms.toFixed(3) + ' ms' : ms < 100 ? ms.toFixed(2) + ' ms' : Math.round(ms) + ' ms';
-const estado = t => document.getElementById('estado').textContent = t;
+// Número grande + unidad pequeña
+const partes = (txt) => { const [n, u] = txt.split(' '); return `${n}<small>${u}</small>`; };
+const estado = (t, ocupado = false) => {
+  document.getElementById('estado').textContent = t;
+  document.getElementById('estadoCaja').classList.toggle('ocupado', ocupado);
+};
 
 async function api(url, body) {
   const r = await fetch(url, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
   return r.json();
 }
 
+// Encuadra el mapa dejando libre el espacio que ocupa el panel
+function encajar(bounds) {
+  mapa.invalidateSize();
+  const movil = innerWidth <= 760;
+  mapa.fitBounds(bounds, movil
+    ? {paddingTopLeft: [24, 24], paddingBottomRight: [24, innerHeight * 0.56 + 24]}
+    : {paddingTopLeft: [470, 50], paddingBottomRight: [70, 50]});
+}
+
 async function iniciar() {
   const info = await api('/api/info');
-  mapa.invalidateSize(); mapa.fitBounds(info.limites);
-  const sel = document.getElementById('selAlg');
+  encajar(info.limites);
+  const chips = document.getElementById('chipsAlg');
   info.algoritmos.forEach((a, i) => {
     colorAlg[a] = COLORES_ALG[i % COLORES_ALG.length];
-    sel.add(new Option(a + (a === info.por_defecto ? '  (recomendado)' : ''), a));
+    const b = document.createElement('button');
+    b.className = 'chip'; b.dataset.alg = a; b.style.setProperty('--c', colorAlg[a]);
+    b.innerHTML = `<i></i>${a}${a === info.por_defecto ? ' <small>recomendado</small>' : ''}`;
+    b.onclick = () => elegirAlgoritmo(a);
+    chips.appendChild(b);
   });
-  sel.value = info.por_defecto;
+  elegirAlgoritmo(info.por_defecto);
   lugares = info.lugares;
   for (const id of ['selOrigen', 'selDestino'])
     lugares.forEach((l, i) => document.getElementById(id).add(new Option(l.nombre, i)));
+  const c = L.latLngBounds(info.limites).getCenter();
+  document.getElementById('coords').textContent =
+    `${c.lat.toFixed(3)}° N · ${Math.abs(c.lng).toFixed(3)}° O · ${info.vertices.toLocaleString()} vértices`;
 
   const hosp = await api('/api/hospitales');
   hosp.forEach(h => L.marker([h.lat, h.lon], {icon: iconoHosp}).bindTooltip(h.nombre).addTo(capaHosp));
 
   const vor = await api('/api/voronoi');
   capaVoronoi = L.geoJSON(vor, {
-    style: f => ({color:'#333', weight:1.2, fillColor: COLORES[f.properties.id % COLORES.length], fillOpacity:0.12}),
-    onEachFeature: (f, l) => l.bindTooltip('Región: ' + f.properties.nombre, {sticky:true})
+    style: f => estiloRegion(f, false),
+    onEachFeature: (f, l) => l.bindTooltip(f.properties.nombre, {sticky: true})
   });
   capaVoronoi.eachLayer(l => l.on('click', e => mapa.fire('click', e)));
-  estado(`${info.vertices.toLocaleString()} vértices cargados. ${hosp.length} hospitales.`);
+  estado(`Listo · ${hosp.length} hospitales · ${vor.features.length} regiones`);
+}
+const estiloRegion = (f, activa) => activa
+  ? {color: '#ff3b4e', weight: 2.5, fillColor: '#ff3b4e', fillOpacity: 0.14}
+  : {color: '#1b1f27', weight: 0.8, opacity: 0.55, fillColor: COLORES[f.properties.id % COLORES.length], fillOpacity: 0.09};
+
+function elegirAlgoritmo(a) {
+  algoritmo = a;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', c.dataset.alg === a));
+  if (origen && destino && !comp) calcular(false);
 }
 
 // ------------------------------------------------------------- modo
 function cambiarModo(m) {
   modo = m;
+  document.body.classList.toggle('emerg', m === 'emerg');
   document.getElementById('tabRutas').classList.toggle('activo', m === 'rutas');
   document.getElementById('tabEmerg').classList.toggle('activo', m === 'emerg');
   document.getElementById('modoRutas').classList.toggle('oculto', m !== 'rutas');
@@ -171,7 +389,8 @@ function cambiarModo(m) {
   chk.checked = (m === 'emerg'); toggleVoronoi();
   cerrarCuadricula();
   if (m === 'emerg') { capaRutas.clearLayers(); quitarMarcadores(); comp = null; document.getElementById('resRuta').classList.add('oculto'); }
-  else capaEmerg.clearLayers();
+  else { capaEmerg.clearLayers(); document.getElementById('resEmerg').classList.add('oculto'); }
+  estado(m === 'emerg' ? 'Modo emergencias · clic en el mapa' : 'Modo planeador');
 }
 document.getElementById('tabRutas').onclick = () => cambiarModo('rutas');
 document.getElementById('tabEmerg').onclick = () => cambiarModo('emerg');
@@ -185,35 +404,38 @@ document.getElementById('chkVoronoi').onchange = toggleVoronoi;
 document.getElementById('chkHosp').onchange = e => e.target.checked ? capaHosp.addTo(mapa) : mapa.removeLayer(capaHosp);
 
 // --------------------------------------------------------- planeador
+const selO = document.getElementById('selOrigen'), selD = document.getElementById('selDestino');
+const marcarVacio = () => { selO.classList.toggle('vacio', !selO.value); selD.classList.toggle('vacio', !selD.value); };
+
 function quitarMarcadores() {
   if (origen) mapa.removeLayer(origen); if (destino) mapa.removeLayer(destino);
   origen = destino = null;
 }
 function ponerOrigen(latlng) {
   if (origen) origen.setLatLng(latlng);
-  else origen = L.marker(latlng, {icon: icono('#1a9850'), draggable: true}).addTo(mapa)
-    .on('dragend', () => { selO.value = ''; destino && calcular(); });
+  else origen = L.marker(latlng, {icon: icono('#19c37d', 'A'), draggable: true, zIndexOffset: 1000}).addTo(mapa)
+    .on('dragend', () => { selO.value = ''; marcarVacio(); destino && calcular(); });
 }
 function ponerDestino(latlng) {
   if (destino) destino.setLatLng(latlng);
-  else destino = L.marker(latlng, {icon: icono('#d62728'), draggable: true}).addTo(mapa)
-    .on('dragend', () => { selD.value = ''; origen && calcular(); });
+  else destino = L.marker(latlng, {icon: icono('#ff3b4e', 'B'), draggable: true, zIndexOffset: 1000}).addTo(mapa)
+    .on('dragend', () => { selD.value = ''; marcarVacio(); origen && calcular(); });
 }
-
-const selO = document.getElementById('selOrigen'), selD = document.getElementById('selDestino');
 
 mapa.on('click', e => {
   if (modo === 'emerg') return emergencia(e.latlng);
   if (origen && destino) {                 // ya había ruta: empezar una nueva
     capaRutas.clearLayers(); quitarMarcadores(); selO.value = ''; selD.value = ''; comp = null;
   }
-  if (!origen) { ponerOrigen(e.latlng); selO.value = ''; }
+  if (!origen) { ponerOrigen(e.latlng); selO.value = ''; estado('Origen fijado · ahora el destino'); }
   else { ponerDestino(e.latlng); selD.value = ''; }
+  marcarVacio();
   if (origen && destino) calcular();
 });
 
 // Elegir un lugar de la lista: coloca el marcador y, si ya están los dos, calcula la ruta
 function elegirLugar(sel, poner) {
+  marcarVacio();
   const l = lugares[sel.value];
   if (!l) return;
   poner([l.lat, l.lon]);
@@ -222,47 +444,65 @@ function elegirLugar(sel, poner) {
 }
 selO.onchange = () => elegirLugar(selO, ponerOrigen);
 selD.onchange = () => elegirLugar(selD, ponerDestino);
+
+document.getElementById('btnInvertir').onclick = () => {
+  if (!origen && !destino) return;
+  const a = origen && origen.getLatLng(), b = destino && destino.getLatLng();
+  [selO.value, selD.value] = [selD.value, selO.value];
+  quitarMarcadores();
+  if (b) ponerOrigen(b); if (a) ponerDestino(a);
+  marcarVacio();
+  if (origen && destino) calcular(!!comp);
+};
 document.getElementById('btnRuta').onclick = () => calcular(false);
 document.getElementById('btnComparar').onclick = () => calcular(true);
 document.getElementById('btnLimpiar').onclick = () => {
   capaRutas.clearLayers(); quitarMarcadores(); selO.value = ''; selD.value = ''; comp = null; cerrarCuadricula();
+  marcarVacio();
   document.getElementById('resRuta').classList.add('oculto');
+  estado('Listo');
 };
 
 async function calcular(comparar = false) {
-  if (!origen || !destino) { estado('Primero elige un origen y un destino.'); return; }
+  if (!origen || !destino) { estado('Primero elige un origen y un destino'); return; }
   const botones = document.querySelectorAll('#modoRutas button');
   botones.forEach(b => b.disabled = true);
-  estado(comparar ? 'Ejecutando los 7 algoritmos (IDDFS puede tardar unos segundos)…' : 'Calculando…');
+  estado(comparar ? 'Ejecutando los 7 algoritmos… IDDFS puede tardar' : `Calculando con ${algoritmo}…`, true);
   const o = origen.getLatLng(), d = destino.getLatLng();
-  const r = await api('/api/ruta', {origen:[o.lat, o.lng], destino:[d.lat, d.lng],
-                                    algoritmo: document.getElementById('selAlg').value, comparar});
+  const r = await api('/api/ruta', {origen:[o.lat, o.lng], destino:[d.lat, d.lng], algoritmo, comparar});
   botones.forEach(b => b.disabled = false);
   cerrarCuadricula();
   capaRutas.clearLayers();
   comp = null;
-  L.polyline([[o.lat, o.lng], r.origen.latlon], {color:'#1a9850', dashArray:'4 6', weight:2}).addTo(capaRutas);
-  L.polyline([[d.lat, d.lng], r.destino.latlon], {color:'#d62728', dashArray:'4 6', weight:2}).addTo(capaRutas);
+  L.polyline([[o.lat, o.lng], r.origen.latlon], {color:'#19c37d', dashArray:'3 6', weight:2}).addTo(capaRutas);
+  L.polyline([[d.lat, d.lng], r.destino.latlon], {color:'#ff3b4e', dashArray:'3 6', weight:2}).addTo(capaRutas);
   const caja = document.getElementById('resRuta');
   caja.classList.remove('oculto');
   if (!comparar) {
     const x = r.resultados[0];
     if (x.ruta) {
       const linea = lineaResaltada(x.ruta, COLOR_RUTA, capaRutas);
-      linea.bindTooltip(`${x.algoritmo}: ${fmtDist(x.distancia_m)}`, {sticky: true});
-      mapa.invalidateSize(); mapa.fitBounds(linea.getBounds(), {padding:[40, 40]});
+      linea.bindTooltip(`${x.algoritmo} · ${fmtDist(x.distancia_m)}`, {sticky: true});
+      encajar(linea.getBounds());
     }
-    caja.innerHTML = `<h3>Resultado · ${x.algoritmo}</h3>` + (x.ruta ? `
-      <div class="fila"><span>Distancia de la ruta</span><b>${fmtDist(x.distancia_m)}</b></div>
-      <div class="fila"><span>Tiempo estimado de viaje</span><b>${fmtMin(x.tiempo_viaje_s)}</b></div>
-      <div class="fila"><span>Calles (aristas) recorridas</span><b>${x.aristas}</b></div>
-      <div class="fila"><span>Vértices expandidos</span><b>${x.expandidos.toLocaleString()}</b></div>
-      <div class="fila"><span>Tiempo del algoritmo</span><b>${fmtMs(x.tiempo_ms)}</b></div>` : `<b>${x.estado}</b>`) + `
-      <div class="fila"><span>Búsqueda árbol KD (2 puntos)</span><b>${fmtMs(r.t_kd_ms)}</b></div>`;
+    caja.innerHTML = `<div class="res" style="--c:${COLOR_RUTA}">
+      <div class="res-cab"><i></i>Ruta · ${x.algoritmo}</div>` + (x.ruta ? `
+      <div class="grande">
+        <div><b>${partes(fmtDist(x.distancia_m))}</b><span>distancia por calle</span></div>
+        <div><b>${partes(fmtMin(x.tiempo_viaje_s))}</b><span>tiempo estimado</span></div>
+      </div>
+      <div class="metricas">
+        <div><span>Tiempo del algoritmo</span><b>${fmtMs(x.tiempo_ms)}</b></div>
+        <div><span>Vértices expandidos</span><b>${x.expandidos.toLocaleString()}</b></div>
+        <div><span>Calles recorridas</span><b>${x.aristas}</b></div>
+        <div><span>Árbol KD (2 puntos)</span><b>${fmtMs(r.t_kd_ms)}</b></div>
+      </div>` : `<b>${x.estado}</b>`) + `</div>`;
+    estado(`Ruta calculada en ${fmtMs(x.tiempo_ms)}`);
   } else {
     mostrarComparacion(r, [o.lat, o.lng], [d.lat, d.lng]);
+    estado('Comparación lista · pasa el mouse por la tabla');
   }
-  estado('Listo.');
+  caja.scrollIntoView({behavior: 'smooth', block: 'nearest'});
 }
 
 // Línea con borde blanco debajo para que resalte sobre cualquier fondo
@@ -292,7 +532,7 @@ function mostrarComparacion(r, o, d) {
   const optimo = Math.min(...conRuta.map(x => x.distancia_m));
   const n = r.resultados.length;
   comp = {r, o, d, optimo, bordes: {}, lineas: {},
-          // DFS empieza oculto: su ruta mide cientos de km y tapa a las demás
+          // DFS empieza oculto: su ruta mide decenas de km y tapa a las demás
           visibles: new Set(conRuta.map(x => x.algoritmo).filter(a => a !== 'DFS'))};
   r.resultados.forEach((x, i) => {
     if (!x.ruta) return;
@@ -317,10 +557,9 @@ function redibujar() {
 }
 
 function encuadrar() {
-  const visibles = [...comp.visibles].map(a => comp.lineas[a].getBounds());
   const b = L.latLngBounds([comp.o, comp.d]);
-  visibles.forEach(v => b.extend(v));
-  mapa.invalidateSize(); mapa.fitBounds(b, {padding: [50, 50]});
+  [...comp.visibles].forEach(a => b.extend(comp.lineas[a].getBounds()));
+  encajar(b);
 }
 
 function resaltar(alg) {
@@ -331,7 +570,7 @@ function resaltar(alg) {
     comp.bordes[a].setStyle({opacity: activo ? 0.9 : 0.1});
   }
   if (alg && comp.visibles.has(alg)) { comp.bordes[alg].bringToFront(); comp.lineas[alg].bringToFront(); }
-  document.querySelectorAll('#resRuta tr[data-alg]').forEach(tr => tr.classList.toggle('sel', tr.dataset.alg === alg));
+  document.querySelectorAll('#resRuta [data-alg]').forEach(f => f.classList.toggle('sel', f.dataset.alg === alg));
 }
 
 // Agrupa algoritmos que encontraron exactamente la misma ruta
@@ -344,39 +583,50 @@ function gruposIguales() {
   return Object.values(grupos).filter(g => g.length > 1);
 }
 
+const vsOptimo = x => !x.ruta ? '—' : x.distancia_m - comp.optimo < 0.5
+  ? '<span class="optima">óptima</span>'
+  : `<span class="peor">+${(100*(x.distancia_m/comp.optimo - 1)).toFixed(0)}%</span>`;
+
 function pintarTabla() {
   const caja = document.getElementById('resRuta');
-  const iguales = gruposIguales().map(g =>
-    `<li><b>${g.join(', ')}</b> encontraron exactamente la misma ruta (se ven como líneas paralelas).</li>`).join('');
-  caja.innerHTML = `<h3>Comparación de los 7 algoritmos</h3>
-    <div class="ayuda" style="margin-bottom:6px">Pasa el mouse sobre una fila para resaltar su ruta ·
-      clic en la fila para verla sola · casilla para mostrar/ocultar.</div>
-    <table><tr><th></th><th style="text-align:left">Algoritmo</th><th>Tiempo</th><th>Distancia</th><th>vs óptimo</th><th>Expand.</th></tr>
-    ${comp.r.resultados.map(x => `<tr class="click" data-alg="${x.algoritmo}">
-      <td><input type="checkbox" ${comp.visibles.has(x.algoritmo) ? 'checked' : ''} ${x.ruta ? '' : 'disabled'}></td>
-      <td style="text-align:left"><span class="linea-muestra" style="background:${colorAlg[x.algoritmo]}"></span>${x.algoritmo}</td>
-      <td>${fmtMs(x.tiempo_ms)}</td>
-      <td>${x.ruta ? fmtDist(x.distancia_m) : x.estado}</td>
-      <td>${x.ruta ? (x.distancia_m - comp.optimo < 0.5 ? '<span class="optima">óptima</span>' : '+' + (100*(x.distancia_m/comp.optimo - 1)).toFixed(0) + '%') : '—'}</td>
-      <td>${x.expandidos ? x.expandidos.toLocaleString() : '—'}</td></tr>`).join('')}
-    </table>
-    ${iguales ? `<ul class="ayuda" style="padding-left:18px;margin:8px 0 0">${iguales}</ul>` : ''}
-    ${comp.visibles.has('DFS') ? '' : '<div class="ayuda" style="margin-top:6px">DFS está oculto al inicio porque su ruta es enorme; actívalo con su casilla.</div>'}
-    <div style="display:flex;gap:6px;margin-top:8px">
-      <button class="secundario" id="btnTodas">Mostrar todas</button>
-      <button class="primario" id="btnCuadricula" style="margin-top:6px">Ver una por una (cuadrícula)</button>
-    </div>`;
+  // Barra de tiempo en escala logarítmica (los tiempos van de 0.01 ms a segundos)
+  const tiempos = comp.r.resultados.map(x => Math.max(x.tiempo_ms, 0.001));
+  const lmin = Math.log10(Math.min(...tiempos)), lmax = Math.log10(Math.max(...tiempos));
+  const ancho = t => lmax === lmin ? 100 : 6 + 94 * (Math.log10(Math.max(t, 0.001)) - lmin) / (lmax - lmin);
+  const iguales = gruposIguales().map(g => `<li><b>${g.join(', ')}</b> encontraron la misma ruta (líneas paralelas).</li>`).join('');
+  caja.innerHTML = `<div class="res">
+    <div class="res-cab" style="--c:var(--azul)"><i></i>Comparación · ${fmtDist(comp.optimo)} óptima</div>
+    <div class="tabla">
+      <div class="fila-alg cab"><span></span><span>Algoritmo</span><span class="num">Tiempo</span><span class="num">Ruta</span><span class="num">vs ópt.</span></div>
+      ${comp.r.resultados.map(x => `<div class="fila-alg" data-alg="${x.algoritmo}" style="--c:${colorAlg[x.algoritmo]}">
+        <button class="sw ${comp.visibles.has(x.algoritmo) ? '' : 'off'}" ${x.ruta ? '' : 'disabled'} title="Mostrar / ocultar"></button>
+        <span class="nombre">${x.algoritmo}<small>${x.expandidos ? x.expandidos.toLocaleString() + ' expandidos' : DESCRIPCION[x.algoritmo] || ''}</small></span>
+        <span class="num">${fmtMs(x.tiempo_ms)}<div class="barra"><i style="width:${ancho(x.tiempo_ms)}%"></i></div></span>
+        <span class="num">${x.ruta ? fmtDist(x.distancia_m) : x.estado}</span>
+        <span class="num">${vsOptimo(x)}</span>
+      </div>`).join('')}
+    </div>
+    <ul class="notas">
+      <li>Pasa el mouse para resaltar · <b>clic</b> en la fila para verla sola · cuadro de color para ocultar.</li>
+      ${iguales}
+      ${comp.visibles.has('DFS') ? '' : '<li><b>DFS</b> empieza oculto: su ruta es enorme y tapa a las demás.</li>'}
+    </ul>
+    <div class="acciones" style="margin-top:14px;grid-template-columns:1fr 1fr">
+      <button class="btn" id="btnTodas">Mostrar todas</button>
+      <button class="btn primario" id="btnCuadricula">Ver en cuadrícula</button>
+    </div></div>`;
 
-  caja.querySelectorAll('tr[data-alg]').forEach(tr => {
-    const alg = tr.dataset.alg, chk = tr.querySelector('input');
-    tr.onmouseenter = () => comp.visibles.has(alg) && resaltar(alg);
-    tr.onmouseleave = () => resaltar(null);
-    chk.onclick = e => {
+  caja.querySelectorAll('.fila-alg[data-alg]').forEach(fila => {
+    const alg = fila.dataset.alg, sw = fila.querySelector('.sw');
+    fila.onmouseenter = () => comp.visibles.has(alg) && resaltar(alg);
+    fila.onmouseleave = () => resaltar(null);
+    sw.onclick = e => {
       e.stopPropagation();
-      chk.checked ? comp.visibles.add(alg) : comp.visibles.delete(alg);
+      comp.visibles.has(alg) ? comp.visibles.delete(alg) : comp.visibles.add(alg);
+      sw.classList.toggle('off', !comp.visibles.has(alg));
       redibujar();
     };
-    tr.onclick = () => {
+    fila.onclick = () => {
       if (!comp.lineas[alg]) return;
       const yaSola = comp.visibles.size === 1 && comp.visibles.has(alg);
       comp.visibles = yaSola ? new Set(Object.keys(comp.lineas).filter(a => a !== 'DFS')) : new Set([alg]);
@@ -402,29 +652,29 @@ function abrirCuadricula() {
   comp.r.resultados.forEach(x => {
     const tarjeta = document.createElement('div');
     tarjeta.className = 'tarjeta';
-    const extra = !x.ruta ? x.estado : x.distancia_m - comp.optimo < 0.5 ? 'óptima' : '+' + (100*(x.distancia_m/comp.optimo - 1)).toFixed(0) + '% vs óptima';
-    tarjeta.innerHTML = `<div class="cabeza" style="border-top:5px solid ${colorAlg[x.algoritmo]}">
-        <b>${x.algoritmo}</b>
-        <span>${x.ruta ? fmtDist(x.distancia_m) : ''} · ${extra}</span>
-        <span>${fmtMs(x.tiempo_ms)} · ${x.expandidos ? x.expandidos.toLocaleString() + ' expandidos' : ''}</span>
+    tarjeta.style.setProperty('--c', colorAlg[x.algoritmo]);
+    const optima = x.ruta && x.distancia_m - comp.optimo < 0.5;
+    const extra = !x.ruta ? x.estado : optima ? 'óptima' : '+' + (100*(x.distancia_m/comp.optimo - 1)).toFixed(0) + '%';
+    tarjeta.innerHTML = `<div class="cabeza">
+        <b>${x.algoritmo}<em class="${optima ? 'optima' : ''}">${extra}</em></b>
+        <span>${x.ruta ? fmtDist(x.distancia_m) : ''} · ${fmtMs(x.tiempo_ms)}</span>
+        <span>${x.expandidos ? x.expandidos.toLocaleString() + ' expandidos' : ''}</span>
       </div><div class="minimapa"></div>`;
     grid.appendChild(tarjeta);
     const m = L.map(tarjeta.querySelector('.minimapa'), {zoomControl: false, attributionControl: false, zoomSnap: 0.25});
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(m);
+    L.tileLayer(TILES, {maxZoom: 19}).addTo(m);
     if (x.ruta) lineaResaltada(x.ruta, colorAlg[x.algoritmo], m, 4);
-    L.circleMarker(comp.o, {radius: 6, color: '#fff', weight: 2, fillColor: '#1a9850', fillOpacity: 1}).addTo(m);
-    L.circleMarker(comp.d, {radius: 6, color: '#fff', weight: 2, fillColor: '#d62728', fillOpacity: 1}).addTo(m);
+    L.circleMarker(comp.o, {radius: 6, color: '#fff', weight: 2, fillColor: '#19c37d', fillOpacity: 1}).addTo(m);
+    L.circleMarker(comp.d, {radius: 6, color: '#fff', weight: 2, fillColor: '#ff3b4e', fillOpacity: 1}).addTo(m);
     m.fitBounds(x.algoritmo === 'DFS' && x.ruta ? L.latLngBounds(x.ruta) : comun, {padding: [8, 8]});
     minimapas.push(m);
   });
   const info = document.createElement('div');
   info.className = 'tarjeta info';
-  info.innerHTML = `<b>Vista una por una</b>
-    <p><span class="punto" style="background:var(--verde)"></span>Origen<br>
-       <span class="punto" style="background:var(--rojo)"></span>Destino</p>
-    <p>Todos los mapas tienen la misma escala, excepto DFS (su ruta es demasiado larga).
-       Puedes hacer zoom con la rueda del mouse en cada uno.</p>
-    <button class="primario" id="btnCerrarCuadricula">Volver al mapa</button>`;
+  info.innerHTML = `<div><b>Una por una</b>
+    <div class="leyenda"><span><i style="background:#19c37d"></i>Origen</span><span><i style="background:#ff3b4e"></i>Destino</span></div>
+    Todos los mapas tienen la misma escala, excepto DFS (su ruta es demasiado larga). Puedes hacer zoom en cada uno.</div>
+    <button class="btn primario" id="btnCerrarCuadricula">Volver al mapa</button>`;
   grid.appendChild(info);
   document.getElementById('btnCerrarCuadricula').onclick = cerrarCuadricula;
 }
@@ -438,25 +688,30 @@ function cerrarCuadricula() {
 
 // -------------------------------------------------------- emergencias
 async function emergencia(latlng) {
-  estado('Buscando hospital…');
+  estado('Buscando hospital…', true);
   const r = await api('/api/emergencia', {punto:[latlng.lat, latlng.lng]});
   capaEmerg.clearLayers();
-  capaVoronoi.eachLayer(l => {
-    const mia = l.feature.properties.id === r.region;
-    l.setStyle(mia ? {fillOpacity: 0.25, weight: 3, color: '#333'} : {fillOpacity: 0.12, weight: 1.2, color: '#333'});
-  });
-  L.marker(latlng, {icon: icono('#ff7f00')}).bindTooltip('Emergencia').addTo(capaEmerg);
-  L.polyline([latlng, r.origen_latlon], {color:'#ff7f00', dashArray:'4 6', weight:2}).addTo(capaEmerg);
+  capaVoronoi.eachLayer(l => l.setStyle(estiloRegion(l.feature, l.feature.properties.id === r.region)));
+  L.marker(latlng, {icon: iconoEmerg}).bindTooltip('Emergencia').addTo(capaEmerg);
+  L.polyline([latlng, r.origen_latlon], {color:'#ffb020', dashArray:'3 6', weight:2}).addTo(capaEmerg);
   const linea = lineaResaltada(r.ruta, COLOR_RUTA, capaEmerg);
-  mapa.invalidateSize(); mapa.fitBounds(linea.getBounds().extend(latlng), {padding:[60, 60]});
+  L.marker(r.hospital_latlon, {icon: iconoHospActivo, zIndexOffset: 1000}).bindTooltip(r.hospital).addTo(capaEmerg);
+  encajar(linea.getBounds().extend(latlng));
   const caja = document.getElementById('resEmerg');
   caja.classList.remove('oculto');
-  caja.innerHTML = `<h3>🏥 ${r.hospital}</h3>
-    <div class="fila"><span>Distancia por calle</span><b>${fmtDist(r.distancia_m)}</b></div>
-    <div class="fila"><span>Tiempo estimado de viaje</span><b>${fmtMin(r.tiempo_viaje_s)}</b></div>
-    <div class="fila"><span>Distancia al vértice más cercano</span><b>${fmtDist(r.dist_origen_m)}</b></div>
-    <div class="fila"><span>Tiempo de cálculo (Voronoi + KD + A*)</span><b>${fmtMs(r.t_total_ms)}</b></div>`;
-  estado('Listo.');
+  caja.innerHTML = `<div class="res" style="--c:var(--rojo)">
+    <div class="res-cab"><i></i>Hospital asignado</div>
+    <div class="hospital-nombre">${r.hospital}</div>
+    <div class="grande">
+      <div><b>${partes(fmtDist(r.distancia_m))}</b><span>distancia por calle</span></div>
+      <div><b>${partes(fmtMin(r.tiempo_viaje_s))}</b><span>tiempo estimado</span></div>
+    </div>
+    <div class="metricas">
+      <div><span>Al vértice más cercano</span><b>${fmtDist(r.dist_origen_m)}</b></div>
+      <div><span>Tiempo de cálculo</span><b>${fmtMs(r.t_total_ms)}</b></div>
+    </div>
+    <div class="pasos"><span>1 · Voronoi</span><span>2 · Árbol KD</span><span>3 · A*</span></div></div>`;
+  estado(`Hospital encontrado en ${fmtMs(r.t_total_ms)}`);
 }
 
 iniciar();

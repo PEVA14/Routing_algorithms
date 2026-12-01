@@ -413,7 +413,7 @@ def generar():
     # ------------------------------------------------------- 5. Interfaz
     doc.add_heading("5. Interfaz de usuario", level=1)
     doc.add_paragraph(
-        "La aplicación se usa desde el navegador y tiene dos modos. En el planeador de rutas el usuario "
+        "La aplicación se usa desde el navegador: el mapa ocupa toda la pantalla y un panel lateral concentra los controles y resultados. Tiene dos modos. En el planeador de rutas el usuario "
         "coloca el origen y el destino con clics en el mapa (o los elige de una lista de lugares; también "
         "puede arrastrar los marcadores) y la ruta se calcula automáticamente con el algoritmo seleccionado "
         "(A* por defecto), mostrando su distancia, tiempo estimado de viaje, vértices expandidos y tiempo de "
@@ -424,12 +424,12 @@ def generar():
         "mapa del metro, para que se distingan aun cuando varios algoritmos recorren las mismas calles. La "
         "tabla comparativa permite resaltar una ruta al pasar el mouse, ver una sola ruta o mostrar y ocultar "
         "cada algoritmo, y avisa cuando varios algoritmos encontraron exactamente la misma ruta. La ruta de "
-        "DFS se oculta al inicio porque mide cientos de kilómetros y taparía a las demás. Además, la vista en "
+        "DFS se oculta al inicio porque mide decenas de kilómetros y taparía a las demás. Además, la vista en "
         "cuadrícula muestra un mapa pequeño por algoritmo, todos a la misma escala, para compararlos uno por uno.")
     doc.add_paragraph(
         "En el modo de emergencias se muestran las regiones de Voronoi y los hospitales; al hacer clic en "
         "cualquier punto se resalta su región y se traza la ruta al hospital correspondiente.")
-    figura(doc, RES / "ui_planeador.jpg", 16, "Figura 5. Comparación de los 7 algoritmos de Estadio Akron a la Basílica de Zapopan. UCS, bidireccional y A* encontraron la misma ruta (líneas paralelas verde, naranja y azul).")
+    figura(doc, RES / "ui_planeador.jpg", 16, "Figura 5. Comparación de los 7 algoritmos del Tec de Monterrey al Estadio Akron. UCS, bidireccional y A* encontraron la misma ruta óptima de 6.93 km (líneas paralelas verde, naranja y azul); la tabla muestra tiempo, distancia y diferencia contra la óptima.")
     figura(doc, RES / "ui_cuadricula.jpg", 16, "Figura 6. Vista en cuadrícula: un mapa por algoritmo con su distancia, tiempo y vértices expandidos.")
     figura(doc, RES / "ui_emergencias.jpg", 16, "Figura 7. Modo emergencias: la ubicación (punto naranja) cae en la región de Voronoi de la IMSS Clínica 178 y se traza la ruta con A*.")
 
