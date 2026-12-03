@@ -22,10 +22,12 @@ RES = RAIZ / "results"
 SALIDA = RAIZ / "Reporte_Proyecto.docx"
 
 # ---- Datos que deben completar los alumnos -------------------------------
-INTEGRANTES = ["[Nombre completo – Matrícula]", "[Nombre completo – Matrícula]"]
+INTEGRANTES = ["Danna Paola Sánchez Espinoza – A01641898",
+               "Christian Gómez Castro – A01641386",
+               "Pablo Gerardo Vargas Astorga – A01646661"]
 MATERIA = "Análisis y diseño de algoritmos avanzados"
-PROFESOR = "[Nombre del profesor]"
-FECHA = "[Fecha de entrega]"
+PROFESOR = "Omar Mendoza Montoya"
+FECHA = "4 de diciembre de 2026"
 
 c1 = json.load(open(RES / "componente1.json"))
 c2 = json.load(open(RES / "componente2.json"))
@@ -439,33 +441,90 @@ def generar():
         "mapa del metro, para que se distingan aun cuando varios algoritmos recorren las mismas calles. La "
         "tabla comparativa permite resaltar una ruta al pasar el mouse, ver una sola ruta o mostrar y ocultar "
         "cada algoritmo, y avisa cuando varios algoritmos encontraron exactamente la misma ruta. La ruta de "
-        "DFS se oculta al inicio porque mide decenas de kilómetros y taparía a las demás. Además, la vista en "
-        "cuadrícula muestra un mapa pequeño por algoritmo, todos a la misma escala, para compararlos uno por uno.")
+        "DFS se oculta al inicio porque mide decenas de kilómetros y taparía a las demás.")
+    figura(doc, RES / "ui_planeador.jpg", 16, "Figura 5. Comparación de los 7 algoritmos del Tec de Monterrey al Estadio Akron. UCS, bidireccional y A* encontraron la misma ruta óptima de 6.93 km (líneas paralelas verde, naranja y azul); la tabla muestra tiempo, distancia y diferencia contra la óptima.")
+    doc.add_paragraph(
+        "Para que se vea cómo trabaja cada algoritmo, la interfaz anima su exploración. Mientras busca, cada "
+        "algoritmo registra los vértices que expande en el orden en que lo hace (en los algoritmos de SimpleAI "
+        "se registran en el método actions() del problema, que SimpleAI llama una vez por vértice expandido; "
+        "en la bidireccional, en su propio ciclo, junto con el lado del que salió cada vértice). Al calcular "
+        "una ruta, esos vértices aparecen en el mapa como puntos, en orden, y al final se dibuja la ruta. Así "
+        "se aprecia la forma de cada búsqueda: UCS crece como un círculo alrededor del origen, mientras que A* "
+        "avanza en una franja angosta hacia el destino porque la heurística lo guía.")
+    figura(doc, RES / "ui_exploracion.jpg", 16, "Figura 6. Exploración de UCS del Tec de Monterrey al Estadio Akron: cada punto verde es uno de los 6,856 vértices que expandió, en todas direcciones. Para la misma ruta, A* expandió sólo 284.")
+    doc.add_paragraph(
+        "La \"carrera de algoritmos\" muestra un mapa pequeño por algoritmo, todos a la misma escala (excepto "
+        "DFS), y anima las siete exploraciones al mismo tiempo. Todos avanzan a la misma velocidad, medida en "
+        "vértices por segundo, así que termina primero el que menos vértices necesitó; al terminar, cada mapa "
+        "muestra su ruta, su lugar de llegada y qué tan larga es comparada con la óptima. En el ejemplo, "
+        "primero el mejor llega primero pero con una ruta 4 % más larga, mientras que A* llega en segundo "
+        "lugar con la ruta óptima.")
+    figura(doc, RES / "ui_cuadricula.jpg", 16, "Figura 7. Carrera de algoritmos al terminar: lugar de llegada (por vértices expandidos), vértices expandidos, distancia y diferencia contra la ruta óptima de cada algoritmo.")
     doc.add_paragraph(
         "En el modo de emergencias se muestran las regiones de Voronoi y los hospitales; al hacer clic en "
-        "cualquier punto se resalta su región y se traza la ruta al hospital correspondiente.")
-    figura(doc, RES / "ui_planeador.jpg", 16, "Figura 5. Comparación de los 7 algoritmos del Tec de Monterrey al Estadio Akron. UCS, bidireccional y A* encontraron la misma ruta óptima de 6.93 km (líneas paralelas verde, naranja y azul); la tabla muestra tiempo, distancia y diferencia contra la óptima.")
-    figura(doc, RES / "ui_cuadricula.jpg", 16, "Figura 6. Vista en cuadrícula: un mapa por algoritmo con su distancia, tiempo y vértices expandidos.")
-    figura(doc, RES / "ui_emergencias.jpg", 16, "Figura 7. Modo emergencias: la ubicación (punto naranja) cae en la región de Voronoi de la IMSS Clínica 178 y se traza la ruta con A*.")
+        "cualquier punto se resalta su región y se traza la ruta al hospital correspondiente. Después, una "
+        "ambulancia recorre la ruta en avance rápido usando el tiempo estimado de cada calle (las avenidas "
+        "se recorren más rápido que las calles chicas), con una barra de progreso y una cuenta regresiva de "
+        "los minutos que faltan para llegar al hospital.")
+    figura(doc, RES / "ui_emergencias.jpg", 16, "Figura 8. Modo emergencias: la ubicación (punto naranja) cae en la región de Voronoi de la IMSS Clínica 178; la ruta se traza con A* y la ambulancia la recorre (tramo rojo ya recorrido, faltan 2.4 min).")
 
     # ------------------------------------------------------- 6. Conclusiones
     doc.add_heading("6. Conclusiones personales", level=1)
-    p = doc.add_paragraph()
-    r = p.add_run("[Cada integrante debe escribir su conclusión con sus propias palabras. Abajo hay un borrador "
-                  "de ideas que pueden usar como guía; bórrenlo o adáptenlo.]")
-    r.italic = True
-    r.font.color.rgb = RGBColor(0xC0, 0x00, 0x00)
-    for nombre in INTEGRANTES:
+    pct_voronoi = c3["resumen_aleatorias"]["pct_coincide"]
+    rc = c3["resumen_aleatorias"]
+    conclusiones = [
+        # Integrante 1: árbol KD y datos reales
+        [f"Lo que más me dejó este proyecto fue ver la diferencia entre estudiar un algoritmo en clase y "
+         f"aplicarlo a datos reales. Con un mapa de {c1['n_vertices']:,} intersecciones, la búsqueda exhaustiva "
+         f"todavía responde rápido una sola consulta, pero el árbol KD fue unas {ex_prom/kd_prom:.0f} veces más "
+         "rápido. Entendí que la clave es la poda: al comparar la distancia a la línea divisoria contra el mejor "
+         "punto encontrado hasta ese momento, el árbol descarta casi todas sus ramas sin revisarlas.",
+         "También aprendí que antes de calcular hay que cuidar los datos. Tuvimos que convertir las coordenadas "
+         "a UTM para poder medir en metros, quedarnos con la componente fuertemente conexa para que siempre "
+         "existiera una ruta, y filtrar los elementos de salud de OpenStreetMap, que incluían clínicas sin "
+         "nombre o que no atienden emergencias.",
+         "Otra cosa que me quedó clara es que una estructura de datos se paga una vez y se aprovecha muchas. "
+         "Construir el árbol KD toma un momento al arrancar la aplicación, pero después cada clic en el mapa "
+         "se resuelve en una fracción de milisegundo, y lo usan tanto el planeador de rutas como el sistema "
+         "de emergencias. Ese tipo de decisión, preparar los datos para que las consultas sean baratas, es "
+         "algo que quiero aplicar en otros proyectos."],
+        # Integrante 2: algoritmos de búsqueda, SimpleAI y bidireccional
+        [f"Para mí, lo más interesante fue comparar los siete algoritmos de búsqueda sobre el mismo mapa. En "
+         "teoría sabía que BFS no minimiza la distancia y que DFS no garantiza nada, pero ver a DFS proponer "
+         "rutas de decenas de kilómetros para destinos a menos de uno lo dejó muy claro. También me sorprendió "
+         f"que primero el mejor fuera el más rápido de todos y aun así diera rutas hasta "
+         f"{max(L('Primero el mejor', c)['extra'] for c in CATS):.0f} % más largas.",
+         "Usar SimpleAI me enseñó a separar la descripción del problema (estados, acciones, costo y heurística) "
+         "del algoritmo que lo resuelve. Programar la búsqueda bidireccional, que SimpleAI no incluye, me obligó "
+         "a pensar en detalles que en clase pasan desapercibidos: recorrer el grafo al revés por las calles de "
+         "un solo sentido y definir bien cuándo detenerse, porque el primer encuentro de las dos búsquedas no "
+         "siempre es la ruta óptima.",
+         f"Por último, aprendí a interpretar las mediciones con cuidado. La bidireccional fue la más rápida en "
+         f"tiempo, pero A* expandió unas {L('Bidireccional')['exp']/L('A*')['exp']:.0f} veces menos vértices, y "
+         "la diferencia de tiempo se debía al costo extra de la librería, no al algoritmo. Por eso elegimos A*: "
+         "siempre encontró la ruta óptima y es el que menos trabajo hace, gracias a una heurística tan simple "
+         "como la distancia en línea recta."],
+        # Integrante 3: sistema de emergencias, Voronoi e interfaz
+        [f"Mi parte favorita fue el sistema de emergencias, porque junta todo lo demás: el árbol KD ubica la "
+         f"emergencia en el mapa, el diagrama de Voronoi decide qué hospital la atiende y A* traza la ruta. "
+         f"Todo el proceso tomó en promedio {rc['t_total_prom_ms']:.1f} ms, y casi todo ese tiempo es la ruta; "
+         "encontrar la región de Voronoi es prácticamente instantáneo porque las regiones se calculan una sola "
+         "vez al inicio.",
+         f"Sin embargo, el diagrama de Voronoi sólo coincidió con el hospital más cercano por calle en el "
+         f"{pct_voronoi:.0f} % de los puntos aleatorios, y cuando falló la ruta fue en promedio "
+         f"{rc['extra_prom_m']:.0f} m más larga. Eso me hizo ver que un modelo geométrico simple tiene límites "
+         "en una ciudad con calles de un solo sentido, avenidas sin retorno y zonas sin calles, y que una buena "
+         "mejora sería construir las regiones con distancias por calle en lugar de en línea recta.",
+         "También aprendí que la forma de presentar los resultados importa. Las animaciones de la exploración, "
+         "la carrera de algoritmos y la ambulancia que recorre la ruta con el tiempo estimado de cada calle "
+         "hicieron que diferencias que en una tabla son sólo números, como que UCS revisa miles de vértices y "
+         "A* unos cientos, se entiendan con sólo verlas. Me llevo la idea de que un buen algoritmo también "
+         "necesita una buena manera de explicarse."],
+    ]
+    for nombre, parrafos in zip(INTEGRANTES, conclusiones):
         doc.add_heading(nombre, level=2)
-        doc.add_paragraph(
-            "Este proyecto nos permitió ver que la elección de la estructura de datos y del algoritmo tiene un "
-            "efecto enorme cuando se trabaja con datos reales. El árbol KD, que en clase parece un detalle "
-            f"teórico, hizo que buscar la intersección más cercana fuera unas {ex_prom/kd_prom:.0f} veces más "
-            "rápido. En la evaluación de búsquedas nos sorprendió que el algoritmo más rápido (primero el mejor) "
-            "y el más sencillo (DFS) dieran rutas malas, y que A* lograra ser a la vez óptimo y rápido gracias "
-            "a una heurística tan simple como la línea recta. Finalmente, el diagrama de Voronoi resultó una "
-            "forma muy eficiente de asignar hospitales, aunque aprendimos que la distancia en línea recta no "
-            "siempre refleja la realidad de una ciudad con calles de un solo sentido.")
+        for texto in parrafos:
+            doc.add_paragraph(texto)
 
     # ------------------------------------------------------- Referencias
     doc.add_heading("Referencias", level=1)
@@ -478,6 +537,7 @@ def generar():
         "Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). Introduction to Algorithms (4th ed.). MIT Press.",
         "de Berg, M., Cheong, O., van Kreveld, M., & Overmars, M. (2008). Computational Geometry: Algorithms and Applications (3rd ed.). Springer.",
         "Virtanen, P. et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. Nature Methods, 17, 261–272.",
+        "SimpleAI (versión 0.8.3). An implementation of AI algorithms based on aima-python. https://github.com/simpleai-team/simpleai",
     ]:
         doc.add_paragraph(ref, style="List Number")
 
